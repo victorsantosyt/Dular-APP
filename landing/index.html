@@ -4,9 +4,9 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dular — diarista, babá, cuidadora e montador perto de você</title>
-  <meta name="description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados na sua região. Avaliações e pagamento por PIX. Baixe o app para Android." />
+  <meta name="description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados na sua região. Avaliações e pagamento por PIX. Versão em teste fechado para Android." />
   <meta property="og:title" content="Dular — profissionais de confiança para a sua casa" />
-  <meta property="og:description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados, perto de você. Já disponível para Android." />
+  <meta property="og:description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados, perto de você. Versão em teste fechado para Android." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://dular-landing.vercel.app/" />
   <meta property="og:image" content="https://dular-landing.vercel.app/og-dular.png" />
@@ -15,7 +15,7 @@
   <meta property="og:locale" content="pt_BR" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Dular — profissionais de confiança para a sua casa" />
-  <meta name="twitter:description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados, perto de você. Já disponível para Android." />
+  <meta name="twitter:description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados, perto de você. Versão em teste fechado para Android." />
   <meta name="twitter:image" content="https://dular-landing.vercel.app/og-dular.png" />
   <meta name="theme-color" content="#1e1e21" />
   <link rel="canonical" href="https://dular-landing.vercel.app/" />
@@ -176,9 +176,6 @@
     .btn-sub { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
     .btn-sub small { font-size: 11px; font-weight: 500; opacity: .85; }
     .btn-sub strong { font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; }
-
-    .btn-primary { background: var(--roxo); color: #fff; box-shadow: 0 4px 14px rgba(114, 80, 246, .26); }
-    .btn-primary:hover { background: var(--roxo-forte); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(114, 80, 246, .30); }
 
     /* Loja ainda não publicada: estado desabilitado explícito, não um botão falso. */
     .btn-soon { background: var(--cartao); color: var(--suave); border-color: var(--linha); cursor: default; box-shadow: var(--sombra-sm); }
@@ -343,8 +340,7 @@
     }
     @media (max-width: 560px) {
       .wrap { padding-inline: 18px; }
-      /* O botão sumia por completo abaixo de 560px. Ele encolhe, não some:
-         é o único atalho para o download enquanto a pessoa rola. */
+      /* Mantém o atalho para o status do app visível no celular. */
       .nav-cta { height: 36px; padding: 0 14px; font-size: 13px; }
       .cta-box { padding: 42px 22px; border-radius: 22px; }
       /* Dois cards na mesma linha, em vez de um empilhado sobre o outro.
@@ -380,7 +376,7 @@
   <header class="nav">
     <div class="wrap nav-inner">
       <div class="brand"><picture><source srcset="dular-mark.webp" type="image/webp" /><img src="dular-mark.png" alt="Dular" width="32" height="32" /></picture> Dular</div>
-      <a class="nav-cta" href="#baixar">Baixar o app</a>
+      <a class="nav-cta" href="#status-app">Status do app</a>
     </div>
   </header>
 
@@ -395,10 +391,9 @@
         </p>
 
         <div class="acoes">
-          <a class="btn btn-primary" href="https://github.com/victorsantosyt/Dular-APP/releases/latest/download/dular-android.apk">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
-            <span class="btn-sub"><small>Baixar agora</small><strong>Android (APK)</strong></span>
-          </a>
+          <span class="btn btn-soon">
+            <span class="btn-sub"><small>Android</small><strong>Versão em teste fechado</strong></span>
+          </span>
 
           <span class="btn btn-soon" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
@@ -540,25 +535,21 @@
     </div>
   </section>
 
-  <section class="cta" id="baixar">
+  <section class="cta" id="status-app">
     <div class="wrap">
       <div class="cta-box">
-        <h2>Baixe o Dular</h2>
-        <p>Já disponível para Android. A versão para iPhone chega junto com a publicação nas lojas.</p>
+        <h2>Disponibilidade do Dular</h2>
+        <p>A versão para iPhone chega junto com a publicação nas lojas.</p>
         <div class="acoes">
-          <a class="btn btn-primary" href="https://github.com/victorsantosyt/Dular-APP/releases/latest/download/dular-android.apk">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
-            <span class="btn-sub"><small>Baixar agora</small><strong>Android (APK)</strong></span>
-          </a>
+          <span class="btn btn-soon">
+            <span class="btn-sub"><small>Android</small><strong>Versão em teste fechado</strong></span>
+          </span>
           <span class="btn btn-soon" aria-disabled="true">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
             <span class="btn-sub"><small>iPhone</small><strong>App Store</strong></span>
             <span class="tag">Em breve</span>
           </span>
         </div>
-        <p class="nota-acoes">
-          No Android o sistema pede permissão para instalar fora da Play Store — é o comportamento normal nesse caso.
-        </p>
       </div>
     </div>
   </section>

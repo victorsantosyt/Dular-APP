@@ -48,7 +48,7 @@ export async function middleware(req: NextRequest) {
     (req.method === "GET" || req.method === "HEAD" ||
       (pathname === "/pwa/inicio" && req.method === "POST" &&
         req.headers.get("origin") === "https://dular-git-feat-google-play-backend-359-victorsantosyts-projects.vercel.app" &&
-        req.headers.get("x-dular-action") === "favorite" && req.headers.get("content-type") === "application/json")) &&
+        ["favorite", "service"].includes(req.headers.get("x-dular-action") ?? "") && req.headers.get("content-type") === "application/json")) &&
     process.env.VERCEL_ENV === "preview" &&
     process.env.VERCEL_GIT_COMMIT_REF === "feat/google-play-backend-359" &&
     req.headers.get("host") === "dular-git-feat-google-play-backend-359-victorsantosyts-projects.vercel.app"

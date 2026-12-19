@@ -1,3 +1,4 @@
+import { pwaPreview } from "@/lib/pwaScope";
 import { prisma } from "@/lib/prisma";
 import { conteudoPublico, dadosPublicos } from "@/lib/pushPublico";
 import { createHash } from "node:crypto";
@@ -208,7 +209,7 @@ export async function sendPushNotification(
   // Marca da conta no log: confere, por conta, que o push NÃO saiu, sem
   // registrar id nem token.
   const conta = () => createHash("sha256").update(userId).digest("hex").slice(0, 12);
-  if (!pushRemotoPermitido()) {
+  if (pwaPreview.getStore() || !pushRemotoPermitido()) {
     console.log(`[push] preview: envio remoto desligado conta=${conta()}`);
     return;
   }

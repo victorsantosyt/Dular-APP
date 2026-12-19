@@ -1,3 +1,4 @@
+import { pwaPreview } from "@/lib/pwaScope";
 import * as Ably from "ably";
 import { tempoRealPermitido } from "@/lib/ambientePreview";
 
@@ -14,7 +15,7 @@ export function getAblyRest(): Ably.Rest {
   // Antes do singleton: nem um cliente já criado escapa da trava do preview.
   // Todos os usos (publicar, presença, token) passam por aqui e já tratam a
   // falha — o chat segue pelo polling.
-  if (!tempoRealPermitido()) {
+  if (pwaPreview.getStore() || !tempoRealPermitido()) {
     throw new Error("Tempo real (Ably) desligado neste preview.");
   }
   if (!restSingleton) {

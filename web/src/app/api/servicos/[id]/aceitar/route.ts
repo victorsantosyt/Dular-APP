@@ -1,3 +1,4 @@
+import { pwaPreview } from "@/lib/pwaScope";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/requireAuth";
@@ -119,7 +120,7 @@ export async function POST(req: Request, { params }: Params) {
     // se o profissional ainda não cadastrou chave, o congelamento acontece na
     // primeira geração do PIX — o aceite nunca falha por causa disso.
     try {
-      await congelarPixSnapshot(servico.id, auth.userId);
+      if (!pwaPreview.getStore()) await congelarPixSnapshot(servico.id, auth.userId);
     } catch (e) {
       console.error("[servicos/aceitar] erro congelando snapshot PIX:", e);
     }

@@ -1,3 +1,5 @@
+import {task,person,booking,controls,settings} from "@/lib/pwaViews";
+import {flowJS,flowCSS} from "@/lib/pwaClient";
 import appIcon from "../../../../../dular-mobile/assets/icon.png";
 import heroArt from "../../../../../dular-mobile/assets/images/home_empregador/home_empregador_logo_card.png";
 import img0 from "../../../../../dular-mobile/assets/adaptive-icon.png";
@@ -359,25 +361,26 @@ async function dashboard(id:string,role:string){
  const emp=role==="EMPREGADOR",mont=role==="MONTADOR";
  const where=emp?{clientId:id}:mont?{montadorId:id}:{diaristaId:id};
  const [me,rows,news,unread,chats,restrictions,earnings]=await Promise.all([
-  prisma.user.findUniqueOrThrow({where:{id},select:{nome:true,genero:true,safeScore:{select:{score:true}},empregadorPerfil:{select:{cidade:true,cidadeAtual:true}},diaristaProfile:{select:{verificacao:true,ativo:true}},montadorPerfil:{select:{verificado:true,ativo:true}}}}),
-  prisma.servico.findMany({where:{...where,status:{not:"RASCUNHO"}},select:{tipo:true,status:true,data:true,hora:true,turno:true,cidade:true,bairro:true,precoFinal:true,cliente:{select:{nome:true}},montador:{select:{nome:true}},diarista:{select:{nome:true}}},orderBy:{data:"desc"},take:100}),
-  prisma.notification.findMany({where:{userId:id},orderBy:{createdAt:"desc"},take:40,select:{title:true,body:true,readAt:true,createdAt:true}}),
+  prisma.user.findUniqueOrThrow({where:{id},select:{nome:true,genero:true,safeScore:{select:{score:true}},empregadorPerfil:{select:{cidade:true,cidadeAtual:true}},diaristaProfile:{select:{verificacao:true,ativo:true,bio:true,precoLeve:true,precoMedio:true,precoPesada:true,servicosOferecidos:true,agenda:{select:{diaSemana:true,turno:true,ativo:true}},}},montadorPerfil:{select:{verificado:true,ativo:true,bio:true,cidade:true,estado:true,anosExperiencia:true}}}}),
+  prisma.servico.findMany({where:{...where,status:{not:"RASCUNHO"}},select:{id:true,observacoes:true,enderecoCompleto:true,reagendamentoData:true,reagendamentoHora:true,reagendamentoTurno:true,avaliacao:{select:{id:true}},avaliacaoEmpregador:{select:{id:true}},eventos:{where:{toStatus:"AGUARDANDO_FINALIZACAO"},select:{actorId:true}},tipo:true,status:true,data:true,hora:true,turno:true,cidade:true,bairro:true,precoFinal:true,cliente:{select:{nome:true}},montador:{select:{nome:true}},diarista:{select:{nome:true}}},orderBy:{data:"desc"},take:100}),
+  prisma.notification.findMany({where:{userId:id},orderBy:{createdAt:"desc"},take:40,select:{id:true,title:true,body:true,readAt:true,createdAt:true}}),
   prisma.notification.count({where:{userId:id,readAt:null}}),
-  prisma.chatRoom.findMany({where:{servico:{is:where},exclusoes:{none:{userId:id}},messages:{some:{}}},take:40,orderBy:{createdAt:"desc"},select:{servico:{select:{tipo:true,data:true}},messages:{select:{content:true,senderId:true,type:true,readAt:true},orderBy:{createdAt:"desc"},take:40}}}),
+  prisma.chatRoom.findMany({where:{servico:{is:{...where,status:{in:["ACEITO","EM_ANDAMENTO","AGUARDANDO_FINALIZACAO","CONCLUIDO","CONFIRMADO","FINALIZADO"]}}},exclusoes:{none:{userId:id}}},take:40,orderBy:{createdAt:"desc"},select:{servicoId:true,servico:{select:{tipo:true,data:true}},messages:{select:{content:true,senderId:true,type:true,readAt:true},orderBy:{createdAt:"desc"},take:40}}}),
   prisma.userRestriction.count({where:{userId:id,revokedAt:null,OR:[{expiresAt:null},{expiresAt:{gt:new Date()}}]}}),
   emp?null:prisma.servico.aggregate({where:{...where,status:{in:["FINALIZADO","CONCLUIDO"]}},_sum:{precoFinal:true}})
  ]);
+ const addresses=emp?await prisma.enderecoUsuario.findMany({where:{userId:id}}):[];
  const name=me.nome.trim().split(/\s+/)[0]||"Dular";
  const theme=emp?"purple":me.genero==="FEMININO"?"pink":me.genero==="MASCULINO"?"green":"neutral";
  const timeZone="America/Cuiaba";
  const today=new Intl.DateTimeFormat("sv-SE",{timeZone}).format(new Date());
  const day=(r:typeof rows[number])=>r.data.toISOString().slice(0,10);
- const done=(r:typeof rows[number])=>["RECUSADO","CANCELADO","FINALIZADO","CONCLUIDO"].includes(r.status);
+ const done=(r:typeof rows[number])=>["RECUSADO","CANCELADO","FINALIZADO"].includes(r.status);
  const pending=rows.filter(r=>!done(r)).sort((a,b)=>(day(a)+(a.hora||"")).localeCompare(day(b)+(b.hora||"")));
  const finished=rows.filter(done);
  const agenda=pending.filter(r=>day(r)>=today);
  const scheduled=agenda.filter(r=>day(r)===today);
- const service=(r:typeof rows[number])=>`<details class="tile"><summary><strong>${pretty(r.tipo)}</strong><small>${pretty(r.status)}</small><br>${dateLabel(r.data)} · ${r.hora?esc(r.hora):pretty(r.turno)}</summary><p>${esc((emp?(r.montador||r.diarista):r.cliente)?.nome.split(" ")[0]||"")} · ${esc(r.bairro)} · ${esc(r.cidade)}</p><b>${cash(r.precoFinal/100)}</b></details>`;
+ const service=(r:typeof rows[number])=>`<details class="tile"><summary><strong>${pretty(r.tipo)}</strong><small>${pretty(r.status)}</small><br>${dateLabel(r.data)} · ${r.hora?esc(r.hora):pretty(r.turno)}</summary><p>${esc((emp?(r.montador||r.diarista):r.cliente)?.nome.split(" ")[0]||"")} · ${esc(r.bairro)} · ${esc(r.cidade)}</p><b>${r.precoFinal?cash(r.precoFinal/100):"A combinar"}</b>${controls(r,emp,id,today)}</details>`;
  const list=(a:typeof rows,none="Nenhum serviço nesta lista.")=>a.map(service).join("")||empty(none);
  const top=`<div class="hello"><a class="avatar" href="#perfil">${esc(name.slice(0,2).toUpperCase())}</a><div><strong>Olá, ${esc(name)}${emp?"! 👋":mont?"":"!"}</strong><br>${emp?"O que vamos cuidar hoje?":mont?"Sua rotina profissional no Dular":"Que bom te ver por aqui!"}</div><a class="bell" aria-label="Notificações" href="#avisos">${glyph("Bell")}${unread?'<sup>'+Math.min(unread,9)+(unread>9?"+":"")+'</sup>':""}</a></div>`;
  const nav=actions([["home","Home","Início"],emp?["buscar","Search","Buscar"]:["agenda","Calendar","Agenda"],["pedidos","Case",role==="DIARISTA"?"Serviços":"Solicitações"],["mensagens","MessageCircle","Mensagens"],["perfil","User","Perfil"]]);
@@ -389,15 +392,15 @@ async function dashboard(id:string,role:string){
  let more="",body="";
  if(emp){
   const [ds,ms,favs]=await Promise.all([
-   prisma.diaristaProfile.findMany({where:{ativo:true,verificacao:"VERIFICADO",user:{is:{status:"ATIVO",role:"DIARISTA"}}},select:{userId:true,user:{select:{nome:true}},cidade:true,estado:true,servicosOferecidos:true,notaMedia:true,totalServicos:true,bio:true},orderBy:{notaMedia:"desc"},take:100}),
-   prisma.montadorPerfil.findMany({where:{ativo:true,verificado:true,user:{is:{status:"ATIVO",role:"MONTADOR"}}},select:{userId:true,user:{select:{nome:true}},cidade:true,estado:true,rating:true,totalServicos:true,bio:true},orderBy:{rating:"desc"},take:100}),
+   prisma.diaristaProfile.findMany({where:{ativo:true,verificacao:"VERIFICADO",user:{is:{status:"ATIVO",role:"DIARISTA"}}},select:{userId:true,user:{select:{nome:true}},cidade:true,estado:true,servicosOferecidos:true,notaMedia:true,totalServicos:true,bio:true,anosExperiencia:true,valorACombinar:true,precoLeve:true,precoMedio:true,precoPesada:true,precoBabaHora:true,precoCozinheiraBase:true,precoPassadeira:true,precoLavadeira:true,precoCuidadora:true,precoCuidadoraHora:true,agenda:{select:{diaSemana:true,turno:true,ativo:true}},bairros:{select:{bairro:{select:{nome:true}}}}},orderBy:{notaMedia:"desc"},take:100}),
+   prisma.montadorPerfil.findMany({where:{ativo:true,verificado:true,user:{is:{status:"ATIVO",role:"MONTADOR"}}},select:{userId:true,user:{select:{nome:true}},cidade:true,estado:true,rating:true,totalServicos:true,bio:true,anosExperiencia:true,valorACombinar:true,precoBase:true,especialidades:true,bairros:true},orderBy:{rating:"desc"},take:100}),
    prisma.empregadorFavorito.findMany({where:{empregadorUserId:id},select:{profissionalUserId:true}})
   ]);
   const city=me.empregadorPerfil?.cidadeAtual||me.empregadorPerfil?.cidade;
-  const pros=[...ds.map(d=>({...d,tags:d.servicosOferecidos.length?d.servicosOferecidos:["DIARISTA"],score:d.notaMedia})),...ms.map(d=>({...d,tags:["MONTADOR"],score:d.rating}))];
+  const pros=[...ds.map(d=>({...d,areas:d.bairros.map(b=>b.bairro.nome),tags:d.servicosOferecidos.length?d.servicosOferecidos:["DIARISTA"],score:d.notaMedia})),...ms.map(d=>({...d,areas:d.bairros,tags:["MONTADOR"],score:d.rating}))];
   const pro=(d:typeof pros[number])=>{
    const liked=favs.some(f=>f.profissionalUserId===d.userId);
-   return `<div class="pro" data-tags="${esc(d.tags.join(" "))}"><details><summary><strong>${esc(d.user.nome)}</strong><br>${esc(d.cidade||"")} · ★ ${d.score.toFixed(1)} · ${d.totalServicos} serviços</summary><p>${d.tags.map(pretty).join(" · ")}</p>${esc(d.bio)}</details><button data-fav="${esc(d.userId)}" aria-label="Favorito" aria-pressed="${liked}">${glyph("Heart")}</button></div>`;
+   return `<div class="pro" data-tags="${esc(d.tags.join(" "))}"><details><summary><strong>${esc(d.user.nome)}</strong><br>${esc(d.cidade||"")} · ★ ${d.score.toFixed(1)} · ${d.totalServicos} serviços</summary><p>${d.tags.map(pretty).join(" · ")}</p>${esc(d.bio)}</details><a class="openPro" href="#prof-${esc(d.userId)}">Ver perfil e contratar ›</a><button data-fav="${esc(d.userId)}" aria-label="Favorito" aria-pressed="${liked}">${glyph("Heart")}</button></div>`;
   };
   const quick=actions([["pedidos","FileText","Solicitações"],["favoritos","Heart","Favoritos"],["historico","Clock","Histórico"],["mensagens","MessageCircle","Mensagens"]]);
   body=`<div class="banner"><strong>Encontre a diarista<br><em>ideal</em> para você</strong><div>Profissionais de confiança<br>perto de você. ❤️</div><img src="${heroArt.src}" alt=""></div>
@@ -406,7 +409,7 @@ async function dashboard(id:string,role:string){
    ${heading("Profissionais sugeridas","buscar-DIARISTA","Ver todas")}
    ${pros.filter(d=>d.tags.includes("DIARISTA")&&(!city||d.cidade===city)).slice(0,4).map(pro).join("")||empty("Nenhum profissional sugerido ainda. Toque em uma categoria acima para começar.")}
    <a class="tip" href="#categorias"><b>Mais tempo para o que importa!</b><br>Conte com a Dular e tenha mais leveza no seu dia a dia. ›</a>`;
-  more=pane("acoes","Ações rápidas",quick+grid(7))+pane("categorias","Categorias",grid(7))+
+  more=pane("prof","Perfil do profissional",pros.map(person).join(""))+pane("contratar","Solicitar serviço",booking(today,addresses))+pane("sucesso","Solicitação enviada",'<div class="tile"><b>Aguardando resposta do profissional</b><p id="protocol"></p><a class="tip" href="#pedidos">Acompanhar solicitação ›</a></div>')+pane("acoes","Ações rápidas",quick+grid(7))+pane("categorias","Categorias",grid(7))+
    pane("buscar","Buscar profissionais",'<input id="find" placeholder="Nome ou cidade" aria-label="Nome ou cidade"><select id="category" aria-label="Categoria"><option value="">Todas as categorias</option>'+categories.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join("")+'</select>'+pros.map(pro).join("")+'<p id="none">Nenhum profissional verificado encontrado.</p>')+
    pane("favoritos","Favoritos",'<div id="saved">'+pros.map(pro).join("")+'</div><p id="nofav">Nenhum favorito disponível.</p>');
  }else{
@@ -418,15 +421,16 @@ async function dashboard(id:string,role:string){
    ${heading("Ações rápidas")}${quick}${heading("Meu desempenho")}
    <div class="metrics"><a href="#agenda"><b>${agenda.length}</b>Agendamentos</a><a href="#mensagens"><b>${unreadChat}</b>Mensagens</a><a href="#perfil"><b>${restrictions}</b>Restrições</a></div>
    <div class="tip"><b>Dica de hoje</b><br>Mantenha seu perfil sempre atualizado para receber mais agendamentos!</div>`;
-  more=pane("ganhos","Meus ganhos",'<div class="banner">Serviços concluídos<strong>'+money+'</strong></div>'+list(finished.filter(r=>["FINALIZADO","CONCLUIDO"].includes(r.status))))+pane("suporte","Suporte",'<div class="tile">Para consultar um serviço, abra Agenda e toque no cartão. Para trocar de conta, acesse Perfil e escolha Sair da conta.</div>');
+  more=pane("ganhos","Meus ganhos",'<div class="banner">Serviços concluídos<strong>'+money+'</strong></div>'+list(rows.filter(r=>["FINALIZADO","CONCLUIDO"].includes(r.status))))+pane("suporte","Suporte",'<div class="tile">Para consultar um serviço, abra Agenda e toque no cartão. Para trocar de conta, acesse Perfil e escolha Sair da conta.</div>');
  }
- const messages=chats.map(c=>`<details class="tile"><summary>${pretty(c.servico.tipo)} · ${dateLabel(c.servico.data)}</summary>${c.messages.slice().reverse().map(m=>'<p><b>'+(m.senderId===id?"Você":"Contato")+'</b> · '+(m.type==="TEXT"?esc(m.content):"Anexo indisponível")+'</p>').join("")}</details>`).join("");
- const profile=`<div class="tile"><strong>${esc(me.nome)}</strong><p>${labels[role]} · Homologação</p>SafeScore · ${balance}<p>Restrições ativas · ${restrictions}</p></div>${emp?"":stats}<a class="tip" href="#historico">Histórico de serviços ›</a>${logout}`;
+ const messages=chats.map(c=>`<a class="tip" href="#chat-${esc(c.servicoId)}">${pretty(c.servico.tipo)} · ${dateLabel(c.servico.data)} ›<br>${esc(c.messages[0]?.type==="TEXT"?c.messages[0].content.slice(0,60):"Abrir conversa")}</a>`).join("");
+ more+=pane("chat","Conversa",'<a class="tip" href="#mensagens">Todas as conversas ›</a><p id="roomMissing">Conversa indisponível.</p>'+chats.map(c=>`<div class="tile" data-room="${esc(c.servicoId)}"><b>${pretty(c.servico.tipo)} · ${dateLabel(c.servico.data)}</b>${c.messages.slice().reverse().map(m=>'<p><b>'+(m.senderId===id?"Você":"Contato")+'</b> · '+(m.type==="TEXT"?esc(m.content):"Anexo indisponível")+'</p>').join("")}${task("message",c.servicoId,"Enviar mensagem",'<label>Mensagem<textarea required name="content" maxlength="1500"></textarea></label>')}${task("readChat",c.servicoId,"Atualizar e marcar como lida")}</div>`).join(""));
+ const profile=`<div class="tile"><strong>${esc(me.nome)}</strong><p>${labels[role]} · Homologação</p>SafeScore · ${balance}<p>Restrições ativas · ${restrictions}</p></div>${emp?"":stats}${settings(addresses,me,role)}<a class="tip" href="#historico">Histórico de serviços ›</a>${logout}`;
  return page(`<div id="dash" class="${theme}"><div data-view="home">${top}${body}</div>${more}
  ${pane("agenda","Agenda",list(agenda))}${pane("historico","Histórico",list(finished))}
- ${pane("pedidos",role==="DIARISTA"?"Serviços":"Solicitações",'<a class="tip" href="#historico">Ver histórico ›</a>'+list(pending))}
+ ${pane("pedidos",role==="DIARISTA"?"Serviços":"Solicitações",'<a class="tip" href="#agenda">Agendamentos ›</a><a class="tip" href="#historico">Ver histórico ›</a>'+list(pending))}
  ${pane("perfil","Perfil",profile)}${pane("mensagens","Mensagens",messages||empty("Nenhuma conversa disponível."))}
- ${pane("avisos","Notificações",news.map(n=>'<details class="tile"><summary>'+(n.readAt?"":"● ")+esc(n.title)+'</summary><p>'+esc(n.body)+'</p></details>').join("")||empty("Nenhuma notificação."))}
+ ${pane("avisos","Notificações",(unread?task("readAll","","Marcar todas como lidas"):"")+news.map(n=>'<details class="tile"><summary>'+(n.readAt?"":"● ")+esc(n.title)+'</summary><p>'+esc(n.body)+'</p>'+(n.readAt?'':task('read',n.id,'Marcar como lida'))+'</details>').join("")||empty("Nenhuma notificação."))}
  <div class="dock">${nav}</div><p role="status" id="dashStatus"></p></div>`);
 }
 
@@ -442,6 +446,7 @@ async function home(requested:string|null){
  const {prisma}=await import("@/lib/prisma");
  const user=id?await prisma.user.findUnique({where:{id},select:{role:true,status:true}}):null;
  const role=user?.role;
+ if(!role&&user?.status==="ATIVO"&&requested&&Object.hasOwn(labels,requested))return page('<h1>Confirmar perfil</h1>'+task("register","","Vincular como "+labels[requested],'<input type=hidden name=role value="'+esc(requested)+'">')+logout);
  if(!role||user?.status!=="ATIVO"||!Object.hasOwn(labels,role))return page('<h1>Perfil indisponível</h1><p>Entre com uma conta de teste ativa e com perfil definido.</p>'+logout);
  if(requested && requested!==role)return page(`<h1>Perfil já vinculado</h1><p>Esta conta pertence ao perfil ${labels[role]}. Saia para escolher outra conta ou abra seu perfil atual.</p><p><a href="/pwa/inicio">Abrir meu perfil</a></p>${logout}`);
  return dashboard(id,role);
@@ -460,8 +465,8 @@ export async function GET(req:Request){
   case "/pwa":case "/pwa/":return Response.redirect(origin+start,307);
   case "/pwa/manifest.webmanifest":return send(JSON.stringify(manifest),"application/manifest+json");
   case "/pwa/sw.js":return send(worker,"application/javascript");
-  case "/pwa/app.js":return send(client,"application/javascript");
-  case "/pwa/style.css":return send(css,"text/css");
+  case "/pwa/app.js":return send(client+flowJS,"application/javascript");
+  case "/pwa/style.css":return send(css+flowCSS,"text/css");
   case start:
    try{conferirBancoDoAmbiente();return send(await home(url.searchParams.get("perfil")),"text/html")}
    catch{return send(page('<h1>Serviço indisponível</h1><p>Não foi possível carregar a homologação.</p><a href="/pwa/inicio">Tentar novamente</a>'),"text/html",503)}
@@ -472,6 +477,7 @@ export async function GET(req:Request){
 export async function POST(req:Request){
  const url=new URL(req.url);
  if(url.pathname!==start||url.protocol!=="https:"||req.headers.get("host")!==host||req.headers.get("origin")!==origin||process.env.VERCEL_ENV!=="preview"||process.env.VERCEL_GIT_COMMIT_REF!=="feat/google-play-backend-359")return new Response(null,{status:404});
+ if(req.headers.get("x-dular-action")==="service"&&req.headers.get("content-type")==="application/json"){try{const {operate}=await import("@/lib/pwaOperations");return await operate(req)}catch{return Response.json({ok:false,error:"Confira o status antes de tentar novamente."},{status:500})}}
  if(req.headers.get("content-type")!=="application/json"||req.headers.get("x-dular-action")!=="favorite")return new Response(null,{status:400});
  try{
   conferirBancoDoAmbiente();

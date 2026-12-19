@@ -54,7 +54,7 @@ export async function operate(req:Request){
  return pwaPreview.run(true,async()=>{
   const params={params:Promise.resolve({id})};
   // Chamada interna ao mesmo handler do mobile. Nenhum token sai do servidor.
-  function input(body:unknown,method="POST"){
+  const input=(body:unknown,method="POST")=>{
    const headers={Authorization:"Bearer "+signToken({userId:actor,role}),"Content-Type":"application/json"};
    return new Request(req.url,{method,headers,body:method==="GET"?undefined:JSON.stringify(body)});
   }

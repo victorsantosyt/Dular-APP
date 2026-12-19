@@ -11,5 +11,9 @@ export function retornoMobileDular(): string {
     throw new Error("Ambiente ou branch sem autorização para login mobile");
   }
   conferirBancoDoAmbiente();
-  return "dular-homologacao://auth/callback";
+  // Compatibilidade com o Android distribuído pelo teste interno do Play.
+  // O app instalado registra dular:// e não recebe o callback de homologação
+  // com o outro scheme. O ambiente, branch e banco continuam validados acima.
+  // O PWA usa o retorno HTTPS independente e não passa por esta função.
+  return "dular://auth/callback";
 }

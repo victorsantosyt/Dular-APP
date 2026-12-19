@@ -1,3 +1,4 @@
+import { retornoMobileDular } from "@/lib/retornoMobileDular";
 import { auth } from "@/lib/auth-oauth";
 import { prisma } from "@/lib/prisma";
 import { ensureUserRoleProfile, roleMismatchMessage } from "@/lib/userProfiles";
@@ -28,7 +29,7 @@ function redirectRoleMismatch(role: string, isMobile: boolean, existingRole: Use
   });
 
   if (isMobile) {
-    redirect(`dular://auth/callback?${params.toString()}`);
+    redirect(`${retornoMobileDular()}?${params.toString()}`);
   }
 
   redirect(`/login/${role}?${params.toString()}`);
@@ -44,8 +45,10 @@ export default async function AuthCallbackPage({
   const { role } = await params;
   const { platform, genero } = await searchParams;
   const isMobile = platform === "mobile";
+  if (isMobile) retornoMobileDular();
   const generoValue = genero === "MASCULINO" || genero === "FEMININO" ? genero : undefined;
 
+  if (!Object.prototype.hasOwnProperty.call(ROLE_MAP, role)) redirect("/");
   const dbRole = ROLE_MAP[role as UrlRole];
   if (!dbRole) redirect("/");
 

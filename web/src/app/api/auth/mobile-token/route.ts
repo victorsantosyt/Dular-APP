@@ -1,16 +1,17 @@
+import { retornoMobileDular } from "@/lib/retornoMobileDular";
 import { auth } from "@/lib/auth-oauth";
 import { prisma } from "@/lib/prisma";
 import { signToken } from "@/lib/auth";
 import { NextResponse } from "next/server";
-import type { UserRole } from "@prisma/client";
 
 // Gera um JWT próprio (mesmo formato de /api/auth/login) a partir da session NextAuth
 // e redireciona o mobile via deep link dular://auth/callback?token=JWT&role=ROLE
 export async function GET(request: Request) {
+  const destino = retornoMobileDular();
   const session = await auth();
 
   if (!session?.user?.id) {
-    return NextResponse.redirect("dular://auth/callback?error=unauthorized");
+    return NextResponse.redirect(destino + "?error=unauthorized");
   }
 
   const user = await prisma.user.findUnique({
@@ -28,11 +29,15 @@ export async function GET(request: Request) {
   // não emitem token.
   if (!user || user.status !== "ATIVO") {
     const motivo = user?.status === "REMOVIDO" ? "conta_removida" : "conta_bloqueada";
-    return NextResponse.redirect(`dular://auth/callback?error=${motivo}`);
+    return NextResponse.redirect(`${destino}?error=${motivo}`);
   }
 
   if (!user?.role) {
-    return NextResponse.redirect("dular://auth/callback?error=no_role");
+    return NextResponse.redirect(destino + "?error=no_role");
+  }
+
+  if (user.role !== "EMPREGADOR" && user.role !== "DIARISTA" && user.role !== "MONTADOR") {
+    return NextResponse.redirect(destino + "?error=perfil_nao_permitido");
   }
 
   if (!user.cpf || !user.telefone) {
@@ -42,9 +47,9 @@ export async function GET(request: Request) {
 
   const token = signToken({
     userId: user.id,
-    role: user.role as "EMPREGADOR" | "DIARISTA" | "MONTADOR" | "ADMIN",
+    role: user.role,
   });
 
-  const deepLink = `dular://auth/callback?token=${encodeURIComponent(token)}&role=${user.role as UserRole}`;
+  const deepLink = `${destino}?token=${encodeURIComponent(token)}&role=${user.role}`;
   return NextResponse.redirect(deepLink);
 }

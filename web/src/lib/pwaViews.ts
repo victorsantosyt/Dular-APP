@@ -72,13 +72,15 @@ export function controls(r:Job,emp:boolean,uid:string,today:string){
  out+='<details><summary>Relatar incidente</summary><p>Registro de teste. Não aciona serviços de emergência.</p>'+act("incident","Registrar relato",choose("categoria","Categoria",["OUTRO","AGRESSAO_VERBAL","AGRESSAO_FISICA","AGRESSAO_PSICOLOGICA","AGRESSAO_EMOCIONAL","VIOLENCIA_SEXUAL","IMPORTUNACAO_SEXUAL","FURTO","DANO_MATERIAL","AMBIENTE_INSALUBRE","VIOLACAO_PRIVACIDADE","NO_SHOW"].map(k=>[k,tag(k)]))+choose("gravidade","Gravidade",["BAIXA","MEDIA","ALTA","CRITICA"].map(k=>[k,tag(k)]))+field("subtipo","Assunto","","required maxlength=120")+area("descricao","Relato",1500))+'</details>';
  return out;
 }
-export function settings(addresses:Address[],me:{nome:string;genero:string|null;diaristaProfile:{bio:string|null;agenda:Slot[];precoLeve:number;precoMedio:number;precoPesada:number;servicosOferecidos:string[]}|null;montadorPerfil:{bio:string|null;ativo:boolean;cidade:string|null;estado:string|null;anosExperiencia:number|null}|null},role:string){
+export function settings(addresses:Address[],me:{nome:string;genero:string|null;diaristaProfile:{bio:string|null;agenda:Slot[];precoLeve:number;precoMedio:number;precoPesada:number;servicosOferecidos:string[]}|null;montadorPerfil:{bio:string|null;ativo:boolean;cidade:string|null;estado:string|null;anosExperiencia:number|null}|null},role:string,mode="personal"){
  const fold=(name:string,body:string)=>'<details class="tile"><summary>'+name+'</summary>'+body+'</details>';
  let out=fold("Editar perfil",task("profile","","Salvar perfil",field("nome","Nome",me.nome)+choose("genero","Tema do perfil",[["","Manter atual"],["FEMININO","Feminino"],["MASCULINO","Masculino"]],me.genero||"")+field("telefone","Novo telefone","","inputmode=tel maxlength=15")+field("cpf","CPF de teste","","inputmode=numeric maxlength=14")+field("dataNascimento","Data de nascimento","","type=date")));
- for(const tipo of ["RESIDENCIAL","EMPRESARIAL"]){
+ if(mode==="addresses")out="";
+ if(mode==="addresses")for(const tipo of ["RESIDENCIAL","EMPRESARIAL"]){
  const a=addresses.find(x=>x.tipo===tipo);
  out+=fold("Endereço "+tipo.toLowerCase(),task("address","","Salvar endereço",'<input type=hidden name=tipo value="'+tipo+'">'+field("cep","CEP",a?.cep)+field("cidade","Cidade",a?.cidade)+field("uf","UF",a?.uf)+field("bairro","Bairro",a?.bairro)+field("rua","Rua",a?.rua)+field("numero","Número",a?.numero)+field("complemento","Complemento",a?.complemento,"")+field("pontoReferencia","Referência",a?.pontoReferencia,"")));
  }
+ if(mode==="addresses")return out;
  const d=me.diaristaProfile,m=me.montadorPerfil;
  if(role==="DIARISTA"&&d){
  out+=fold("Minha disponibilidade",task("availability","","Salvar agenda","<p>Sem turnos selecionados, todos os horários ficam sujeitos a aceite. Para pausar pedidos, desative a disponibilidade em Atendimento.</p>"+days.map((day,i)=>'<div class="line"><b>'+day+'</b>'+["MANHA","TARDE"].map(t=>check("slots",t==="MANHA"?"Manhã":"Tarde",i+"-"+t,d.agenda.some(s=>s.ativo&&s.diaSemana===i&&s.turno===t))).join("")+'</div>').join("")));

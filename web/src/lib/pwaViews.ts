@@ -51,7 +51,7 @@ type Job={id:string;status:string;reagendamentoData:Date|null;reagendamentoTurno
 export function controls(r:Job,emp:boolean,uid:string,today:string){
  const s=r.status,id=r.id,act=(k:string,l:string,f="")=>task(k,id,l,f);
  const reason=choose("motivo","Motivo",[["indisponibilidade","Indisponibilidade"],["endereco_incompativel","Endereço incompatível"],["outro","Outro"]])+area("observacao","Observação");
- let out='<p>Protocolo · '+safe(id)+'</p>';
+ let out='';
  if(emp||!["SOLICITADO","RECUSADO","CANCELADO"].includes(s))out+='<p>'+safe(r.enderecoCompleto)+'</p>';
  if(r.observacoes)out+='<p>'+safe(r.observacoes)+'</p>';
  if(["SOLICITADO","ACEITO"].includes(s)){

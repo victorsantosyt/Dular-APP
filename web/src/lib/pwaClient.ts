@@ -29,12 +29,12 @@ export const flowJS=String.raw`;(()=>{
  }
  all("[data-archive]").forEach(b=>b.onclick=()=>chatTab(b.dataset.archive));chatTab("0");
  }
- if($("refresh5"))$("refresh5").onclick=()=>location.reload();
+
  async function version(){
   if(document.hidden)return;
   try{
    const r=await fetch("/pwa/version.json",{cache:"no-store",redirect:"error"});
-   if(r.ok&&(await r.json()).version!=="05.3"&&!$("upgrade5")){
+   if(r.ok&&(await r.json()).version!=="05.4"&&!$("upgrade5")){
     const link=document.createElement("a");link.href="/pwa/inicio?atualizar="+Date.now();link.id="upgrade5";link.textContent="Nova versão disponível · Atualizar";
     document.body.append(link);
    }
@@ -87,6 +87,14 @@ export const flowJS=String.raw`;(()=>{
  }
  function route(){
   const [view,...rest]=location.hash.slice(1).split("-"),id=rest.join("-");
+  all("[data-detail]").forEach(el=>el.hidden=el.dataset.detail!==id);
+  if(view==="detalhe"&&!all("[data-detail]").some(el=>!el.hidden)){location.hash="pedidos";return}
+  if(view==="conta"){
+   const forms=all('[data-view="conta"] form');
+   const target=forms.find(f=>f.dataset.op===(id||"profile"));
+   forms.forEach(f=>{const fold=f.closest("details");if(fold)fold.open=f===target});
+   if(target&&id)target.closest("details")?.scrollIntoView({block:"start"});
+  }
   let person,room;
   all("[data-person]").forEach(p=>{p.hidden=p.dataset.person!==id;if(!p.hidden)person=p});
   all("[data-room]").forEach(p=>{p.hidden=p.dataset.room!==id;if(!p.hidden)room=p});
@@ -121,7 +129,7 @@ export const flowJS=String.raw`;(()=>{
   const {jobId,lastAction}=history.state;
   const job=all("[data-job]").find(n=>n.dataset.job===jobId&&n.closest("[data-view]")?.hidden===false);
   const el=$("receipt");
-  if(job)job.open=true;
+  
   el.textContent=lastAction==="accept"?(job?.dataset.state==="ACEITO"?"Solicitação aceita · confira sua agenda":"Confira o status atual em Serviços."):lastAction==="message"?"Mensagem enviada":"Alterações registradas";
   el.hidden=false;
   history.replaceState({protocol:history.state.protocol},"",location.href);
@@ -188,4 +196,8 @@ export const flowCSS=`
 .jobTime{gap:7px;margin:18px 0 9px}.jobTime svg{width:17px;color:var(--a)}.jobTime svg+svg{margin-left:12px}.jobFooter{border-top:1px solid #f0edf5;margin-top:15px;padding-top:14px;color:var(--a)}.jobFooter b{font-size:16px;color:#231e36}
 .msgTabs button{flex:1}.msgInfo{margin:12px 0;background:var(--soft);padding:16px}.msgEmpty{text-align:center;padding:54px 12px}.msgEmpty svg{width:52px;height:52px;color:var(--a)}.msgEmpty h3{margin:14px 0 6px}#dash [data-closed]{padding:14px;margin:10px 0}
 #dash .launch5 a{color:white}#dash .launch5 a+a,#dash .subnav5 a,#dash .proBottom a,#dash .who5 a{color:var(--a)}#dash .revision button{width:auto;min-height:34px}#dash .job5 summary::-webkit-details-marker{display:none}#dash [hidden]{display:none!important}
+
+#dash .job5{display:block;font-size:13px;font-weight:600}#dash .job5 strong{font-size:16px}#dash [data-view=perfil] .mainHead{justify-content:center}#dash .pro{grid-template-columns:minmax(0,1fr) auto;padding:14px;gap:8px}#dash .providerInfo>span+span{display:grid;justify-items:start;min-width:0;gap:2px}#dash .providerInfo b{max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.badge6{font-size:11px;display:flex;align-items:center;background:var(--soft);color:var(--a);gap:4px;border-radius:8px;padding:3px 6px}.badge6 svg{width:12px;height:12px}.proSide{display:grid;justify-items:end;font-size:13px;gap:6px}#dash .proSide button{min-height:32px;width:34px;padding:4px}#dash .proSide a{font-size:12px;font-weight:700;color:white;background:var(--a);padding:8px 12px;border-radius:11px}
+.region6{display:grid;grid-template-columns:minmax(0,1fr) 74px;gap:8px;margin-top:10px}.nativeTip{display:flex;align-items:center;gap:10px;font-size:12px}.nativeTip svg,.nativeTip strong{flex:none;color:var(--a)}.safe6{grid-template-columns:repeat(3,1fr)}.safe6>span{display:grid;place-items:center;color:#c94360;background:#ffeff3;border-radius:16px;font-size:12px;padding:12px 1px}#dash .safe6 b{font-size:11px}#dash .menuRow small:empty{display:none}
 `;

@@ -196,7 +196,8 @@ em{color:#7b4edb;font-style:normal}
 .steps i{width:7px;height:7px;background:#ede7f5;border-radius:8px}
 .steps .on{width:20px;background:#7b4edb}
 .steps button{position:absolute;left:0;display:grid;place-items:center;background:white;color:#7b4edb;border-radius:50%;width:42px;min-height:42px;padding:0;box-shadow:0 3px 12px #522b960d;border:1px solid #efe7fa}
-.intro{display:flex;flex-direction:column;min-height:calc(100svh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));gap:12px;justify-content:space-between}
+.stage[hidden]{display:none}
+.intro:not([hidden]){display:flex;flex-direction:column;min-height:calc(100svh - 36px - env(safe-area-inset-top) - env(safe-area-inset-bottom));gap:12px;justify-content:space-between}
 .welcome{width:150px;height:78px;object-fit:contain;display:block;margin:auto}
 .copy h1{margin-top:6px}
 .hero,.roleArt,.loginLogo{display:block;width:100%;height:auto}

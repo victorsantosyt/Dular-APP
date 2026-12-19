@@ -34,7 +34,7 @@ export const flowJS=String.raw`;(()=>{
   if(document.hidden)return;
   try{
    const r=await fetch("/pwa/version.json",{cache:"no-store",redirect:"error"});
-   if(r.ok&&(await r.json()).version!=="05.2"&&!$("upgrade5")){
+   if(r.ok&&(await r.json()).version!=="05.3"&&!$("upgrade5")){
     const link=document.createElement("a");link.href="/pwa/inicio?atualizar="+Date.now();link.id="upgrade5";link.textContent="Nova versão disponível · Atualizar";
     document.body.append(link);
    }
@@ -187,5 +187,5 @@ export const flowCSS=`
 [data-state=SOLICITADO] .state5{background:#fff3df;color:#9a570c}[data-state=ACEITO] .state5{background:#e0f8ef;color:#167956}
 .jobTime{gap:7px;margin:18px 0 9px}.jobTime svg{width:17px;color:var(--a)}.jobTime svg+svg{margin-left:12px}.jobFooter{border-top:1px solid #f0edf5;margin-top:15px;padding-top:14px;color:var(--a)}.jobFooter b{font-size:16px;color:#231e36}
 .msgTabs button{flex:1}.msgInfo{margin:12px 0;background:var(--soft);padding:16px}.msgEmpty{text-align:center;padding:54px 12px}.msgEmpty svg{width:52px;height:52px;color:var(--a)}.msgEmpty h3{margin:14px 0 6px}#dash [data-closed]{padding:14px;margin:10px 0}
-#dash [hidden]{display:none!important}
+#dash .launch5 a{color:white}#dash .launch5 a+a,#dash .subnav5 a,#dash .proBottom a,#dash .who5 a{color:var(--a)}#dash .revision button{width:auto;min-height:34px}#dash .job5 summary::-webkit-details-marker{display:none}#dash [hidden]{display:none!important}
 `;

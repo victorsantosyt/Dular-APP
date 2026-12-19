@@ -29,7 +29,7 @@ const icon = appIcon.src;
 const start = "/pwa/inicio";
 const manifest = {
   id: "/pwa/inicio", name: "Dular", short_name: "Dular",
-  start_url: start+"?v=05", scope: "/pwa/", display: "standalone", lang: "pt-BR",
+  start_url: start+"?v=053", scope: "/pwa/", display: "standalone", lang: "pt-BR",
   background_color: "#f5f5ff", theme_color: "#f5f5ff",
   icons: [{ src: icon, type: "image/png", sizes: appIcon.width+"x"+appIcon.height }],
 };
@@ -147,12 +147,7 @@ document.querySelectorAll("[data-action]").forEach(btn=>btn.onclick=async()=>{
   location.assign(u.href);
  }catch{btn.disabled=false;msg.textContent="Não foi possível concluir a autenticação na homologação. Tente novamente."}
 });
-document.querySelectorAll("[data-filter]").forEach(btn=>btn.onclick=()=>{
- document.querySelectorAll("[data-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x===btn)));
- let count=0;
- document.querySelectorAll("article").forEach(x=>{x.hidden=btn.dataset.filter!=="todos"&&x.dataset.group!==btn.dataset.filter;if(!x.hidden)count++});
- document.querySelector("#empty").hidden=count>0;
-});`;
+`;
 
 
 const icons:Record<string,string>={
@@ -344,7 +339,7 @@ function page(body:string){
  <title>Dular</title><meta name="theme-color" content="#f5f5ff">
  <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dular">
  <link rel="apple-touch-icon" href="${icon}"><link rel="manifest" href="/pwa/manifest.webmanifest">
- <link rel="stylesheet" href="/pwa/style.css?v=052"><script defer src="/pwa/app.js?v=052"></script></head>
+ <link rel="stylesheet" href="/pwa/style.css?v=053"><script defer src="/pwa/app.js?v=053"></script></head>
  <body><div id="splash" aria-label="Dular">${art(0,"splashArt")}</div><main>${body.includes('id="flow"')||body.includes('id="dash"')?"":`<header><img src="${icon}" width="48" height="48" alt=""><strong>Dular</strong><span>Homologação</span></header>`}
  ${body}${body.includes('id="flow"')?"":'<p role="status" id="notice"></p>'}
  <details id="installGuide"><summary>Instalar no iPhone</summary><ol><li>Abra esta página no Safari e toque em <b>Compartilhar</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Se aparecer, ative <b>Abrir como App</b>. Toque em <b>Adicionar</b> e entre pelo novo ícone.</li></ol></details>
@@ -465,14 +460,14 @@ async function dashboard(id:string,role:string){
  pane("ajuda","Ajuda e suporte",'<div class="tile"><b>Como acompanhar um pedido?</b><p>Abra Solicitações ou Serviços e toque no cartão para ver os detalhes, a data e as ações disponíveis.</p></div>'+jump("pedidos","Meus pedidos")+jump("feedback","Informar um problema"));
  if(!emp)more+=pane("carteira","Carteira",'<div class="banner">Créditos disponíveis<strong>'+(wallet?.balance??0)+'</strong></div>'+jump("ganhos","Meus ganhos")+'<div class="tile"><strong>Meu plano</strong><p>'+(plan?pretty(plan.plan)+' · '+pretty(plan.status):"Sem assinatura registrada")+'</p>'+(plan?.expiresAt?'Vencimento · '+dateLabel(plan.expiresAt):'')+'</div><p>Compras e PIX desativados na homologação.</p>');
  more+=pane("termos","Termos de uso",legalTermos())+pane("privacidade","Privacidade",legalPrivacidade())+pane("relatado","Relato registrado",jump("pedidos","Ver serviços"));
- const profile=`<div class="who5"><span class="face">${initials(me.nome)}</span><div><strong>${esc(me.nome)}</strong><small>${labels[role]} · Dular 05.2</small></div><a href="#conta">Editar</a></div>`+
+ const profile=`<div class="who5"><span class="face">${initials(me.nome)}</span><div><strong>${esc(me.nome)}</strong><small>${labels[role]} · Dular 05.3</small></div><a href="#conta">Editar</a></div>`+
  section("Status do perfil",menu("documentos","ShieldCheck",emp?(docs[0]?pretty(docs[0].decisao||docs[0].status):"Verificação de identidade"):verify,"Documentos e verificação"))+
  section("Conta",menu("conta","User","Dados da conta","Nome e telefone")+menu("enderecos","Home","Endereço","Gerencie seus endereços cadastrados")+(emp?menu("favoritos","Heart","Favoritos","Profissionais salvos"):menu("conta","Case","Serviços e atendimento","Disponibilidade, região e preços")+menu("carteira","Wallet","Carteira e plano","Créditos e assinatura"))+menu("historico","Clock","Histórico","Serviços anteriores"))+
  section("Segurança",menu("score","ShieldCheck","SafeScore",balance+" · Reputação e segurança")+menu("pedidos","Warning","Reportar incidente","Selecione o serviço e abra os detalhes"))+
  section("Suporte",menu("ajuda","Help","Ajuda e suporte","Dúvidas sobre o Dular")+menu("feedback","MessageCircle","Enviar feedback","O que você achou do app"))+
  section("Privacidade",menu("termos","FileText","Termos de uso","Leia as regras da plataforma")+menu("privacidade","Lock","Privacidade","Controle seus dados"))+logout;
  more+=pane("enderecos","Meus endereços",settings(addresses,me,role,"addresses"));
- return page(`<div id="dash" data-role="${role}" class="${theme}"><div id="receipt" role="status" hidden></div><div data-view="home">${top}<div class="revision"><span>Dular 05.2 · ${labels[role]}</span><button type="button" id="refresh5">Atualizar ↻</button></div>
+ return page(`<div id="dash" data-role="${role}" class="${theme}"><div id="receipt" role="status" hidden></div><div data-view="home">${top}<div class="revision"><span>Dular 05.3 · ${labels[role]}</span><button type="button" id="refresh5">Atualizar ↻</button></div>
  <div class="launch5"><a href="${emp?"#buscar":"#pedidos"}">${glyph(emp?"Search":"Case")}${emp?"Contratar profissional":"Solicitações ("+pending.filter(r=>r.status==="SOLICITADO").length+")"}</a><a href="#agenda">${glyph("Calendar")}Agenda · ${agenda.length}</a></div>
  ${pending.length?'<a class="next5" href="#pedidos">'+pretty(pending[0].tipo)+' · '+pretty(pending[0].status)+'<br>'+dateLabel(pending[0].data)+' · '+esc(pending[0].hora||pending[0].turno)+' ›</a>':""}${body}</div>${more}
  ${pane("agenda","Agenda",list(agenda))}${pane("historico","Histórico",list(finished))}
@@ -512,7 +507,7 @@ export async function GET(req:Request){
  switch(url.pathname){
   case "/pwa":case "/pwa/":return Response.redirect(origin+start,307);
   case "/pwa/manifest.webmanifest":return send(JSON.stringify(manifest),"application/manifest+json");
-  case "/pwa/version.json":return send(JSON.stringify({version:"05.2"}),"application/json");
+  case "/pwa/version.json":return send(JSON.stringify({version:"05.3"}),"application/json");
   case "/pwa/sw.js":return send(worker,"application/javascript");
   case "/pwa/app.js":return send(client+flowJS,"application/javascript");
   case "/pwa/style.css":return send(css+flowCSS,"text/css");

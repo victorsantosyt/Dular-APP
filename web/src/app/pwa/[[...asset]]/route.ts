@@ -1,4 +1,5 @@
-import {task,person,booking,controls,settings} from "@/lib/pwaViews";
+import { SAFE_SCORE_GUIDE, faixaDoScore } from "../../../../../shared/safescore/guia";
+import {opinion,practice,task,person,booking,controls,settings} from "@/lib/pwaViews";
 import {flowJS,flowCSS} from "@/lib/pwaClient";
 import appIcon from "../../../../../dular-mobile/assets/icon.png";
 import heroArt from "../../../../../dular-mobile/assets/images/home_empregador/home_empregador_logo_card.png";
@@ -21,7 +22,7 @@ const icon = appIcon.src;
 const start = "/pwa/inicio";
 const manifest = {
   id: "/pwa/inicio", name: "Dular", short_name: "Dular",
-  start_url: start, scope: "/pwa/", display: "standalone", lang: "pt-BR",
+  start_url: start+"?v=05", scope: "/pwa/", display: "standalone", lang: "pt-BR",
   background_color: "#f5f5ff", theme_color: "#f5f5ff",
   icons: [{ src: icon, type: "image/png", sizes: appIcon.width+"x"+appIcon.height }],
 };
@@ -33,7 +34,7 @@ self.addEventListener("activate",e=>e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch",event=>{
  const r=event.request,u=new URL(r.url);
  if(r.mode!=="navigate"||u.origin!==self.location.origin||u.pathname!=="/pwa/inicio")return;
- event.respondWith(fetch(r).catch(()=>new Response(
+ event.respondWith(fetch(r,{cache:"no-store"}).catch(()=>new Response(
  '<!doctype html><html lang="pt-BR"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dular</title><body style="font:18px system-ui;margin:15vh 9%;color:#272256;background:#f5f5ff"><h1>Sem conexão</h1><p>Conecte-se à internet para consultar seus serviços.</p><a href="/pwa/inicio">Tentar novamente</a></body></html>',
  {headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}})));
 });`;
@@ -108,7 +109,7 @@ if(stages.length){
  show(seen?4:0);
 }
 
-if("serviceWorker" in navigator)navigator.serviceWorker.register("/pwa/sw.js",{scope:"/pwa/"}).catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/pwa/sw.js",{scope:"/pwa/",updateViaCache:"none"}).catch(()=>{});
 if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)document.querySelector("details").hidden=true;
 addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
 const msg=document.querySelector("#notice");
@@ -336,7 +337,7 @@ function page(body:string){
  <title>Dular</title><meta name="theme-color" content="#f5f5ff">
  <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dular">
  <link rel="apple-touch-icon" href="${icon}"><link rel="manifest" href="/pwa/manifest.webmanifest">
- <link rel="stylesheet" href="/pwa/style.css"><script defer src="/pwa/app.js"></script></head>
+ <link rel="stylesheet" href="/pwa/style.css?v=05"><script defer src="/pwa/app.js?v=05"></script></head>
  <body><div id="splash" aria-label="Dular">${art(0,"splashArt")}</div><main>${body.includes('id="flow"')||body.includes('id="dash"')?"":`<header><img src="${icon}" width="48" height="48" alt=""><strong>Dular</strong><span>Homologação</span></header>`}
  ${body}${body.includes('id="flow"')?"":'<p role="status" id="notice"></p>'}
  <details><summary>Instalar no iPhone</summary><ol><li>Abra esta página no Safari e toque em <b>Compartilhar</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Se aparecer, ative <b>Abrir como App</b>. Toque em <b>Adicionar</b> e entre pelo novo ícone.</li></ol></details>
@@ -361,7 +362,7 @@ async function dashboard(id:string,role:string){
  const emp=role==="EMPREGADOR",mont=role==="MONTADOR";
  const where=emp?{clientId:id}:mont?{montadorId:id}:{diaristaId:id};
  const [me,rows,news,unread,chats,restrictions,earnings]=await Promise.all([
-  prisma.user.findUniqueOrThrow({where:{id},select:{nome:true,genero:true,safeScore:{select:{score:true}},empregadorPerfil:{select:{cidade:true,cidadeAtual:true}},diaristaProfile:{select:{verificacao:true,ativo:true,bio:true,precoLeve:true,precoMedio:true,precoPesada:true,servicosOferecidos:true,agenda:{select:{diaSemana:true,turno:true,ativo:true}},}},montadorPerfil:{select:{verificado:true,ativo:true,bio:true,cidade:true,estado:true,anosExperiencia:true}}}}),
+  prisma.user.findUniqueOrThrow({where:{id},select:{nome:true,genero:true,safeScore:{select:{score:true,eventos:{select:{tipo:true,peso:true,createdAt:true},orderBy:{createdAt:"desc"},take:20}}},empregadorPerfil:{select:{cidade:true,cidadeAtual:true}},diaristaProfile:{select:{verificacao:true,ativo:true,cidade:true,estado:true,anosExperiencia:true,valorACombinar:true,atendeTodaCidade:true,bairros:{select:{bairro:{select:{nome:true}}}},precoBabaHora:true,precoCozinheiraBase:true,precoPassadeira:true,precoLavadeira:true,precoCuidadora:true,bio:true,precoLeve:true,precoMedio:true,precoPesada:true,servicosOferecidos:true,agenda:{select:{diaSemana:true,turno:true,ativo:true}},}},montadorPerfil:{select:{verificado:true,ativo:true,atendeTodaCidade:true,valorACombinar:true,especialidades:true,bairros:true,raioAtendimentoKm:true,precoBase:true,bio:true,cidade:true,estado:true,anosExperiencia:true}}}}),
   prisma.servico.findMany({where:{...where,status:{not:"RASCUNHO"}},select:{id:true,observacoes:true,enderecoCompleto:true,reagendamentoData:true,reagendamentoHora:true,reagendamentoTurno:true,avaliacao:{select:{id:true}},avaliacaoEmpregador:{select:{id:true}},eventos:{where:{toStatus:"AGUARDANDO_FINALIZACAO"},select:{actorId:true}},tipo:true,status:true,data:true,hora:true,turno:true,cidade:true,bairro:true,precoFinal:true,cliente:{select:{nome:true}},montador:{select:{nome:true}},diarista:{select:{nome:true}}},orderBy:{data:"desc"},take:100}),
   prisma.notification.findMany({where:{userId:id},orderBy:{createdAt:"desc"},take:40,select:{id:true,title:true,body:true,readAt:true,createdAt:true}}),
   prisma.notification.count({where:{userId:id,readAt:null}}),
@@ -369,7 +370,12 @@ async function dashboard(id:string,role:string){
   prisma.userRestriction.count({where:{userId:id,revokedAt:null,OR:[{expiresAt:null},{expiresAt:{gt:new Date()}}]}}),
   emp?null:prisma.servico.aggregate({where:{...where,status:{in:["FINALIZADO","CONCLUIDO"]}},_sum:{precoFinal:true}})
  ]);
- const addresses=emp?await prisma.enderecoUsuario.findMany({where:{userId:id}}):[];
+ const [addresses,wallet,plan,docs]=await Promise.all([
+ prisma.enderecoUsuario.findMany({where:{userId:id}}),
+ emp?null:prisma.creditWallet.findUnique({where:{userId:id},select:{balance:true}}),
+ emp?null:prisma.subscription.findUnique({where:{userId:id},select:{plan:true,status:true,expiresAt:true}}),
+ prisma.documentVerification.findMany({where:{userId:id},select:{docType:true,status:true,motivoUsuario:true,decisao:true},orderBy:{createdAt:"desc"},take:8})
+ ]);
  const name=me.nome.trim().split(/\s+/)[0]||"Dular";
  const theme=emp?"purple":me.genero==="FEMININO"?"pink":me.genero==="MASCULINO"?"green":"neutral";
  const timeZone="America/Cuiaba";
@@ -387,17 +393,19 @@ async function dashboard(id:string,role:string){
  const money=cash((earnings?._sum.precoFinal||0)/100);
  const balance=me.safeScore?.score??"Sem histórico";
  const verify=(mont?me.montadorPerfil?.verificado:me.diaristaProfile?.verificacao==="VERIFICADO")?"Em dia":"Pendente";
- const stats=`<div class="metrics"><a href="#perfil">${glyph("ShieldCheck")}Verificação<b>${verify}</b></a><a href="#perfil">${glyph("Star")}SafeScore<b>${balance}</b></a></div>`;
+ const stats=`<div class="metrics"><a href="#documentos">${glyph("ShieldCheck")}Verificação<b>${verify}</b></a><a href="#score">${glyph("Star")}SafeScore<b>${balance}</b></a></div>`;
  const unreadChat=chats.reduce((n,c)=>n+c.messages.filter(m=>!m.readAt&&m.senderId!==id).length,0);
  let more="",body="";
  if(emp){
   const [ds,ms,favs]=await Promise.all([
-   prisma.diaristaProfile.findMany({where:{ativo:true,verificacao:"VERIFICADO",user:{is:{status:"ATIVO",role:"DIARISTA"}}},select:{userId:true,user:{select:{nome:true}},cidade:true,estado:true,servicosOferecidos:true,notaMedia:true,totalServicos:true,bio:true,anosExperiencia:true,valorACombinar:true,precoLeve:true,precoMedio:true,precoPesada:true,precoBabaHora:true,precoCozinheiraBase:true,precoPassadeira:true,precoLavadeira:true,precoCuidadora:true,precoCuidadoraHora:true,agenda:{select:{diaSemana:true,turno:true,ativo:true}},bairros:{select:{bairro:{select:{nome:true}}}}},orderBy:{notaMedia:"desc"},take:100}),
+   prisma.diaristaProfile.findMany({where:{ativo:true,verificacao:"VERIFICADO",user:{is:{status:"ATIVO",role:"DIARISTA"}}},select:{userId:true,user:{select:{nome:true}},cidade:true,estado:true,servicosOferecidos:true,notaMedia:true,totalServicos:true,bio:true,atendeTodaCidade:true,anosExperiencia:true,valorACombinar:true,precoLeve:true,precoMedio:true,precoPesada:true,precoBabaHora:true,precoCozinheiraBase:true,precoPassadeira:true,precoLavadeira:true,precoCuidadora:true,precoCuidadoraHora:true,agenda:{select:{diaSemana:true,turno:true,ativo:true}},bairros:{select:{bairro:{select:{nome:true}}}}},orderBy:{notaMedia:"desc"},take:100}),
    prisma.montadorPerfil.findMany({where:{ativo:true,verificado:true,user:{is:{status:"ATIVO",role:"MONTADOR"}}},select:{userId:true,user:{select:{nome:true}},cidade:true,estado:true,rating:true,totalServicos:true,bio:true,anosExperiencia:true,valorACombinar:true,precoBase:true,especialidades:true,bairros:true},orderBy:{rating:"desc"},take:100}),
    prisma.empregadorFavorito.findMany({where:{empregadorUserId:id},select:{profissionalUserId:true}})
   ]);
   const city=me.empregadorPerfil?.cidadeAtual||me.empregadorPerfil?.cidade;
-  const pros=[...ds.map(d=>({...d,areas:d.bairros.map(b=>b.bairro.nome),tags:d.servicosOferecidos.length?d.servicosOferecidos:["DIARISTA"],score:d.notaMedia})),...ms.map(d=>({...d,areas:d.bairros,tags:["MONTADOR"],score:d.rating}))];
+  const towns=ds.filter(d=>d.atendeTodaCidade&&d.cidade&&d.estado).map(d=>({cidade:d.cidade!,uf:d.estado!}));
+  const districts=towns.length?await prisma.bairro.findMany({where:{OR:towns},select:{nome:true,cidade:true,uf:true},orderBy:{nome:"asc"}}):[];
+  const pros=[...ds.map(d=>({...d,areas:d.atendeTodaCidade?districts.filter(b=>b.cidade===d.cidade&&b.uf===d.estado).map(b=>b.nome):d.bairros.map(b=>b.bairro.nome),tags:d.servicosOferecidos.length?d.servicosOferecidos:["DIARISTA"],score:d.notaMedia})),...ms.map(d=>({...d,areas:d.bairros,tags:["MONTADOR"],score:d.rating}))];
   const pro=(d:typeof pros[number])=>{
    const liked=favs.some(f=>f.profissionalUserId===d.userId);
    return `<div class="pro" data-tags="${esc(d.tags.join(" "))}"><details><summary><strong>${esc(d.user.nome)}</strong><br>${esc(d.cidade||"")} · ★ ${d.score.toFixed(1)} · ${d.totalServicos} serviços</summary><p>${d.tags.map(pretty).join(" · ")}</p>${esc(d.bio)}</details><a class="openPro" href="#prof-${esc(d.userId)}">Ver perfil e contratar ›</a><button data-fav="${esc(d.userId)}" aria-label="Favorito" aria-pressed="${liked}">${glyph("Heart")}</button></div>`;
@@ -413,7 +421,7 @@ async function dashboard(id:string,role:string){
    pane("buscar","Buscar profissionais",'<input id="find" placeholder="Nome ou cidade" aria-label="Nome ou cidade"><select id="category" aria-label="Categoria"><option value="">Todas as categorias</option>'+categories.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join("")+'</select>'+pros.map(pro).join("")+'<p id="none">Nenhum profissional verificado encontrado.</p>')+
    pane("favoritos","Favoritos",'<div id="saved">'+pros.map(pro).join("")+'</div><p id="nofav">Nenhum favorito disponível.</p>');
  }else{
-  const quick=actions([["agenda","Calendar","Agendamentos"],["ganhos","Wallet","Meus ganhos"],["mensagens","MessageCircle","Mensagens"],["suporte","Help","Suporte"]]);
+  const quick=actions([["agenda","Calendar","Agendamentos"],["ganhos","Wallet","Meus ganhos"],["mensagens","MessageCircle","Mensagens"],["ajuda","Help","Suporte"]]);
   body=`<a class="banner" href="#ganhos">Ganhos totais<strong>${money} ›</strong></a>
    ${mont?heading("Próximo serviço","agenda")+list(agenda.filter(r=>r.status!=="SOLICITADO").slice(0,1),"Sem serviço agendado"):""}
    ${stats}${sos}
@@ -425,8 +433,20 @@ async function dashboard(id:string,role:string){
  }
  const messages=chats.map(c=>`<a class="tip" href="#chat-${esc(c.servicoId)}">${pretty(c.servico.tipo)} · ${dateLabel(c.servico.data)} ›<br>${esc(c.messages[0]?.type==="TEXT"?c.messages[0].content.slice(0,60):"Abrir conversa")}</a>`).join("");
  more+=pane("chat","Conversa",'<a class="tip" href="#mensagens">Todas as conversas ›</a><p id="roomMissing">Conversa indisponível.</p>'+chats.map(c=>`<div class="tile" data-room="${esc(c.servicoId)}"><b>${pretty(c.servico.tipo)} · ${dateLabel(c.servico.data)}</b>${c.messages.slice().reverse().map(m=>'<p><b>'+(m.senderId===id?"Você":"Contato")+'</b> · '+(m.type==="TEXT"?esc(m.content):"Anexo indisponível")+'</p>').join("")}${task("message",c.servicoId,"Enviar mensagem",'<label>Mensagem<textarea required name="content" maxlength="1500"></textarea></label>')}${task("readChat",c.servicoId,"Atualizar e marcar como lida")}</div>`).join(""));
- const profile=`<div class="tile"><strong>${esc(me.nome)}</strong><p>${labels[role]} · Homologação</p>SafeScore · ${balance}<p>Restrições ativas · ${restrictions}</p></div>${emp?"":stats}${settings(addresses,me,role)}<a class="tip" href="#historico">Histórico de serviços ›</a>${logout}`;
- return page(`<div id="dash" class="${theme}"><div data-view="home">${top}${body}</div>${more}
+ const jump=(key:string,title:string)=>'<a class="tip" href="#'+key+'">'+title+' ›</a>';
+ const score=me.safeScore;
+ more+=pane("score","SafeScore",'<div class="banner">Minha reputação<strong>'+balance+'</strong>'+(score?esc(faixaDoScore(score.score).label):"")+'</div>'+jump("guia","Como funciona o SafeScore")+'<h3>Histórico de pontos</h3>'+(score?.eventos.map(ev=>'<div class="tile">'+pretty(ev.tipo)+'<br>'+dateLabel(ev.createdAt)+' · '+(ev.peso>0?"+":"")+ev.peso+'</div>').join("")||empty("Sem eventos registrados.")))+
+ pane("guia","Guia do SafeScore",SAFE_SCORE_GUIDE.map(x=>'<div class="tile"><strong>'+esc(x.title)+'</strong><p>'+esc(x.text)+'</p></div>').join(""))+
+ pane("documentos","Verificação de identidade",(docs.map(x=>'<div class="tile">'+esc(x.docType)+' · '+pretty(x.decisao||x.status)+'<p>'+esc(x.motivoUsuario)+'</p></div>').join("")||empty("Nenhum documento enviado."))+'<p>Envio de documentos desativado na homologação.</p>')+
+ pane("feedback","Enviar feedback",'<div class="tile">'+opinion()+'</div>')+
+ pane("obrigado","Feedback recebido",jump("perfil","Voltar ao perfil"))+
+ pane("conta","Minha conta",settings(addresses,me,role)+practice(role==="DIARISTA"?me.diaristaProfile:null,mont?me.montadorPerfil:null))+
+ pane("ajuda","Ajuda e suporte",'<div class="tile"><b>Como acompanhar um pedido?</b><p>Abra Solicitações ou Serviços e toque no cartão para ver os detalhes, a data e as ações disponíveis.</p></div>'+jump("pedidos","Meus pedidos")+jump("feedback","Informar um problema"));
+ if(!emp)more+=pane("carteira","Carteira",'<div class="banner">Créditos disponíveis<strong>'+(wallet?.balance??0)+'</strong></div>'+jump("ganhos","Meus ganhos")+'<div class="tile"><strong>Meu plano</strong><p>'+(plan?pretty(plan.plan)+' · '+pretty(plan.status):"Sem assinatura registrada")+'</p>'+(plan?.expiresAt?'Vencimento · '+dateLabel(plan.expiresAt):'')+'</div><p>Compras e PIX desativados na homologação.</p>');
+ const profile=`<div class="tile"><strong>${esc(me.nome)}</strong><p>${labels[role]} · Homologação</p>SafeScore · ${balance}<p>Restrições ativas · ${restrictions}</p></div>${emp?jump("score","SafeScore")+jump("documentos","Verificação de identidade"):stats+jump("carteira","Carteira e plano")}${jump("conta",emp?"Dados e endereços":"Dados, serviços e atendimento")}${jump("ajuda","Ajuda e suporte")}${jump("feedback","Enviar feedback")}<a class="tip" href="#historico">Histórico de serviços ›</a>${logout}`;
+ return page(`<div id="dash" class="${theme}"><div data-view="home">${top}<div class="revision"><span>Dular 05 · ${labels[role]}</span><button type="button" id="refresh5">Atualizar ↻</button></div>
+ <div class="launch5"><a href="${emp?"#buscar":"#pedidos"}">${glyph(emp?"Search":"Case")}${emp?"Contratar profissional":"Solicitações ("+pending.filter(r=>r.status==="SOLICITADO").length+")"}</a><a href="#agenda">${glyph("Calendar")}Agenda · ${agenda.length}</a></div>
+ ${pending.length?'<a class="next5" href="#pedidos">'+pretty(pending[0].tipo)+' · '+pretty(pending[0].status)+'<br>'+dateLabel(pending[0].data)+' · '+esc(pending[0].hora||pending[0].turno)+' ›</a>':""}${body}</div>${more}
  ${pane("agenda","Agenda",list(agenda))}${pane("historico","Histórico",list(finished))}
  ${pane("pedidos",role==="DIARISTA"?"Serviços":"Solicitações",'<a class="tip" href="#agenda">Agendamentos ›</a><a class="tip" href="#historico">Ver histórico ›</a>'+list(pending))}
  ${pane("perfil","Perfil",profile)}${pane("mensagens","Mensagens",messages||empty("Nenhuma conversa disponível."))}
@@ -464,6 +484,7 @@ export async function GET(req:Request){
  switch(url.pathname){
   case "/pwa":case "/pwa/":return Response.redirect(origin+start,307);
   case "/pwa/manifest.webmanifest":return send(JSON.stringify(manifest),"application/manifest+json");
+  case "/pwa/version.json":return send(JSON.stringify({version:"05"}),"application/json");
   case "/pwa/sw.js":return send(worker,"application/javascript");
   case "/pwa/app.js":return send(client+flowJS,"application/javascript");
   case "/pwa/style.css":return send(css+flowCSS,"text/css");

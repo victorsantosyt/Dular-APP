@@ -5,6 +5,8 @@ import { conferirBancoDoAmbiente } from "@/lib/ambientePreview";
 import { isProfileRole, ensureUserRoleProfile } from "@/lib/userProfiles";
 import { pwaPreview } from "@/lib/pwaScope";
 import { HORARIOS } from "../../../dular-mobile/src/screens/empregador/service-flow/agendaDisponivel";
+import { POST as feedback } from "@/app/api/feedback/route";
+import { PUT as bairros } from "@/app/api/diarista/bairros/route";
 import { POST as create } from "@/app/api/servicos/route";
 import { POST as accept } from "@/app/api/servicos/[id]/aceitar/route";
 import { POST as refuse } from "@/app/api/servicos/[id]/recusar/route";
@@ -27,7 +29,7 @@ import { PUT as prices } from "@/app/api/diarista/precos/route";
 
 const fail=(error:string,status=400)=>Response.json({ok:false,error},{status});
 const actions={accept,refuse,cancel,begin,finish,confirm,rate,rateClient,propose,decide};
-const empOnly=["create","confirm","rate","decide","address"];
+const empOnly=["create","confirm","rate","decide"];
 const proOnly=["accept","refuse","begin","rateClient","propose","availability","offer","rates"];
 export async function operate(req:Request){
  if(process.env.VERCEL_ENV!=="preview"||process.env.VERCEL_GIT_COMMIT_REF!=="feat/google-play-backend-359")return fail("Ambiente inválido",403);
@@ -82,9 +84,17 @@ export async function operate(req:Request){
    res=action==="message"?await message(input({type:"TEXT",content:String(d.content||"").trim()}),ctx):await messages(input({},"GET"),ctx);
   }else if(action==="readAll")res=await readAll(input({},"PATCH"));
   else if(action==="read")res=await readOne(input({},"PATCH"),params);
+  else if(action==="feedback")res=await feedback(input({tipo:d.tipo,mensagem:d.mensagem,nota:d.nota||undefined,origem:"Perfil",plataforma:"PWA",appVersao:"05"}));
+  else if(action==="region"&&role==="DIARISTA")res=await bairros(input({cidade:d.cidade,uf:d.uf,bairros:d.bairros},"PUT"));
+  else if(action==="practice"&&role==="DIARISTA")res=await diarista(input({ativo:!!d.ativo,cidade:d.cidade,estado:d.estado,atendeTodaCidade:!!d.toda,valorACombinar:!!d.combinar,anosExperiencia:+d.anos},"PATCH"));
+  else if(action==="extras"&&role==="DIARISTA"){
+   const fields=["precoBabaHora","precoCozinheiraBase","precoPassadeira","precoLavadeira","precoCuidadora"];
+   res=await diarista(input(Object.fromEntries(fields.filter(k=>d[k]!==""&&d[k]!=null).map(k=>[k,+d[k]])),"PATCH"));
+  }
+  else if(action==="skills"&&role==="MONTADOR")res=await montador(input({especialidades:d.especialidades,bairros:d.bairros,atendeTodaCidade:!!d.toda,valorACombinar:!!d.combinar,precoBase:d.preco===""?null:Math.round(+d.preco*100),raioAtendimentoKm:d.raio?+d.raio:null},"PATCH"));
   else if(action==="address")res=await address(input(d));
   else if(action==="profile")res=await profile(input({nome:d.nome,telefone:d.telefone||undefined,genero:d.genero||undefined,cpf:d.cpf||undefined,dataNascimento:d.dataNascimento||undefined},"PATCH"));
-  else if(action==="availability"&&role==="DIARISTA"&&Array.isArray(d.slots)&&d.slots.length)res=await slots(input({slots:d.slots},"PUT"));
+  else if(action==="availability"&&role==="DIARISTA"&&Array.isArray(d.slots))res=await slots(input({slots:d.slots.length?d.slots:[{diaSemana:0,turno:"MANHA",ativo:false}]},"PUT"));
   else if(action==="offer"&&role==="DIARISTA")res=await diarista(input({servicosOferecidos:d.servicosOferecidos},"PATCH"));
   else if(action==="rates"&&role==="DIARISTA")res=await prices(input({bio:d.bio,precoLeve:Math.round(+d.leve*100),precoMedio:Math.round(+d.medio*100),precoPesada:Math.round(+d.pesada*100)},"PUT"));
   else if(action==="work"&&role==="MONTADOR")res=await montador(input({bio:d.bio,cidade:d.cidade,estado:d.estado,anosExperiencia:+d.anos,ativo:d.ativo===true},"PATCH"));

@@ -6,7 +6,7 @@ const field=(name:string,label:string,value:unknown="",attrs="required")=>`<labe
 const check=(name:string,label:string,value="1",checked=false)=>`<label class="check"><input type="checkbox" name="${name}" value="${safe(value)}" ${checked?"checked":""}>${safe(label)}</label>`;
 const area=(name:string,label:string,max=500,value="")=>`<label>${label}<textarea name="${name}" maxlength="${max}" rows="3">${safe(value)}</textarea></label>`;
 const button=(s:string)=>'<button class="primary">'+s+'</button>';
-const choose=(name:string,label:string,items:string[][],initial="")=>`<label>${label}<select name="${name}" required>${items.map(([k,v])=>`<option value="${safe(k)}" ${initial===k?"selected":""}>${safe(v)}</option>`).join("")}</select></label>`;
+const choose=(name:string,label:string,items:string[][],initial="")=>`<label>${label}<select name="${name}" ${name==="genero"?"":"required"}>${items.map(([k,v])=>`<option value="${safe(k)}" ${initial===k?"selected":""}>${safe(v)}</option>`).join("")}</select></label>`;
 export const task=(a:string,id:string,label:string,fields="")=>`<form class="operation" data-op="${a}" data-id="${safe(id)}">${fields}<p role="status" class="result"></p>${button(label)}</form>`;
 const when=(today:string)=>field("dataISO","Data do serviço","","type=date required min="+today)+choose("hora","Horários disponíveis · Mato Grosso",HORARIOS.map(h=>[h,h]));
 const days=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
@@ -25,7 +25,7 @@ export function person(d:Person){
  const slots=(d.agenda||[]).filter(s=>s.ativo).map(s=>s.diaSemana+"-"+s.turno);
  const fees:Record<string,number>={DIARISTA:d.precoLeve||0,FAXINA_PESADA:d.precoPesada||d.precoLeve||0,FAXINA_COMPLETA:d.precoMedio||d.precoPesada||d.precoLeve||0,MONTADOR:Number(d.precoBase),BABA:Number(d.precoBabaHora)*100,COZINHEIRA:Number(d.precoCozinheiraBase)*100,CUIDADORA:Number(d.precoCuidadora??d.precoCuidadoraHora)*100,PASSADEIRA:Number(d.precoPassadeira)*100,LAVADEIRA:Number(d.precoLavadeira)*100};
  const offers=d.tags.filter(k=>Object.hasOwn(catalog,k)).flatMap(k=>catalog[k].map(([category,label])=>({key:k,tipo:k==="DIARISTA"?"FAXINA":k==="PASSADEIRA"?"PASSA_ROUPA":k,category,label,price:money(d.valorACombinar?0:fees[category]||fees[k])})));
- return `<div class="tile person" data-person="${safe(d.userId)}" data-slots="${safe(slots.join(","))}" data-offers="${safe(JSON.stringify(offers))}" data-city="${safe(d.cidade)}" data-uf="${safe(d.estado)}">
+ return `<div class="tile person" data-person="${safe(d.userId)}" data-areas="${safe(JSON.stringify(d.areas))}" data-slots="${safe(slots.join(","))}" data-offers="${safe(JSON.stringify(offers))}" data-city="${safe(d.cidade)}" data-uf="${safe(d.estado)}">
  <div class="avatar">${safe(d.user.nome.slice(0,2).toUpperCase())}</div><h2>${safe(d.user.nome)}</h2>✓ Perfil verificado · ★ ${d.score.toFixed(1)}
  <p>${safe(d.cidade)} ${safe(d.estado)} · ${d.totalServicos} serviços${d.anosExperiencia?" · "+d.anosExperiencia+" anos de experiência":""}</p>
  <p>${safe(d.bio)}</p><b>Serviços e valores</b>${offers.map(o=>'<div class="line">'+safe(o.label)+'<b>'+o.price+'</b></div>').join("")}
@@ -40,7 +40,7 @@ export function booking(today:string,addresses:Address[]){
   '<div id="types"></div>','<div id="options"></div>',
   when(today)+'<p id="slotInfo"></p>',
   (addresses.length?'<label>Usar endereço salvo<select id="savedPlace"><option value="">Preencher manualmente</option>'+addresses.map(a=>'<option value="'+safe(JSON.stringify(a))+'">'+tag(a.tipo)+' · '+safe(a.rua)+'</option>').join("")+'</select></label>':"")+
-  field("cidade","Cidade")+field("uf","UF","","required maxlength=2 pattern=[A-Za-z]{2}")+field("bairro","Bairro")+field("rua","Rua")+field("numero","Número")+field("complemento","Complemento","","maxlength=120")+field("pontoReferencia","Ponto de referência","","maxlength=180"),
+  field("cidade","Cidade")+field("uf","UF","","required maxlength=2 pattern=[A-Za-z]{2}")+'<div id="districtBox">'+field("bairro","Bairro")+'</div>'+field("rua","Rua")+field("numero","Número")+field("complemento","Complemento","","maxlength=120")+field("pontoReferencia","Ponto de referência","","maxlength=180"),
   '<div id="house">'+check("temPet","Há animais de estimação")+check("quartos3Mais","3 ou mais quartos")+check("banheiros2Mais","2 ou mais banheiros")+'</div>'+area("observacoes","Detalhes para o profissional",1000),
   '<div id="review" class="tile"></div><p>Solicitação de homologação. Nenhuma cobrança será realizada.</p>'
  ];
@@ -74,13 +74,13 @@ export function controls(r:Job,emp:boolean,uid:string,today:string){
 export function settings(addresses:Address[],me:{nome:string;genero:string|null;diaristaProfile:{bio:string|null;agenda:Slot[];precoLeve:number;precoMedio:number;precoPesada:number;servicosOferecidos:string[]}|null;montadorPerfil:{bio:string|null;ativo:boolean;cidade:string|null;estado:string|null;anosExperiencia:number|null}|null},role:string){
  const fold=(name:string,body:string)=>'<details class="tile"><summary>'+name+'</summary>'+body+'</details>';
  let out=fold("Editar perfil",task("profile","","Salvar perfil",field("nome","Nome",me.nome)+choose("genero","Tema do perfil",[["","Manter atual"],["FEMININO","Feminino"],["MASCULINO","Masculino"]],me.genero||"")+field("telefone","Novo telefone","","inputmode=tel maxlength=15")+field("cpf","CPF de teste","","inputmode=numeric maxlength=14")+field("dataNascimento","Data de nascimento","","type=date")));
- if(role==="EMPREGADOR")for(const tipo of ["RESIDENCIAL","EMPRESARIAL"]){
+ for(const tipo of ["RESIDENCIAL","EMPRESARIAL"]){
  const a=addresses.find(x=>x.tipo===tipo);
  out+=fold("Endereço "+tipo.toLowerCase(),task("address","","Salvar endereço",'<input type=hidden name=tipo value="'+tipo+'">'+field("cep","CEP",a?.cep)+field("cidade","Cidade",a?.cidade)+field("uf","UF",a?.uf)+field("bairro","Bairro",a?.bairro)+field("rua","Rua",a?.rua)+field("numero","Número",a?.numero)+field("complemento","Complemento",a?.complemento,"")+field("pontoReferencia","Referência",a?.pontoReferencia,"")));
  }
  const d=me.diaristaProfile,m=me.montadorPerfil;
  if(role==="DIARISTA"&&d){
- out+=fold("Minha disponibilidade",task("availability","","Salvar agenda",days.map((day,i)=>'<div class="line"><b>'+day+'</b>'+["MANHA","TARDE"].map(t=>check("slots",t==="MANHA"?"Manhã":"Tarde",i+"-"+t,d.agenda.some(s=>s.ativo&&s.diaSemana===i&&s.turno===t))).join("")+'</div>').join("")));
+ out+=fold("Minha disponibilidade",task("availability","","Salvar agenda","<p>Sem turnos selecionados, todos os horários ficam sujeitos a aceite. Para pausar pedidos, desative a disponibilidade em Atendimento.</p>"+days.map((day,i)=>'<div class="line"><b>'+day+'</b>'+["MANHA","TARDE"].map(t=>check("slots",t==="MANHA"?"Manhã":"Tarde",i+"-"+t,d.agenda.some(s=>s.ativo&&s.diaSemana===i&&s.turno===t))).join("")+'</div>').join("")));
  out+=fold("Serviços oferecidos",task("offer","","Salvar serviços",Object.keys(catalog).filter(k=>k!=="MONTADOR").map(k=>check("servicosOferecidos",tag(k),k,d.servicosOferecidos.includes(k))).join("")));
  const price=(k:string,title:string,cents:number)=>field(k,title,cents/100,"type=number min=10 step=0.01 required");
  out+=fold("Valores de faxina",task("rates","","Salvar valores",price("leve","Leve · R$",d.precoLeve)+price("medio","Completa · R$",d.precoMedio)+price("pesada","Pesada · R$",d.precoPesada)+area("bio","Apresentação",300,d.bio||"")));
@@ -88,3 +88,20 @@ export function settings(addresses:Address[],me:{nome:string;genero:string|null;
  if(role==="MONTADOR"&&m)out+=fold("Atendimento",task("work","","Salvar alterações",check("ativo","Disponível para serviços","1",m.ativo)+area("bio","Apresentação",800,m.bio||"")+field("cidade","Cidade",m.cidade)+field("estado","UF",m.estado)+field("anos","Anos de experiência",m.anosExperiencia||0,"type=number min=0 max=80 required")));
  return out;
 }
+
+type Practice={cidade:string|null;estado:string|null;anosExperiencia:number|null;ativo:boolean;atendeTodaCidade:boolean;valorACombinar:boolean};
+type Domestic=Practice&{bairros:{bairro:{nome:string}}[];precoBabaHora:unknown;precoCozinheiraBase:unknown;precoPassadeira:unknown;precoLavadeira:unknown;precoCuidadora:unknown};
+type Assembly=Practice&{bairros:string[];especialidades:string[];raioAtendimentoKm:number|null;precoBase:unknown};
+export function practice(d:Domestic|null,m:Assembly|null){
+ const fold=(name:string,body:string)=>'<details class="tile"><summary>'+name+'</summary>'+body+'</details>';
+ const common=(p:Practice)=>check("toda","Atendo toda a cidade","1",p.atendeTodaCidade)+check("combinar","Valor a combinar","1",p.valorACombinar);
+ const list=(a:string[])=>field("bairros","Bairros separados por vírgula",a.join(", "),"maxlength=1200");
+ if(m)return fold("Especialidades e preços",task("skills","","Salvar especialidades",catalog.MONTADOR.map(([k,l])=>{const v=k.slice(9).toLowerCase();return check("especialidades",l,v,m.especialidades.includes(v))}).join("")+common(m)+list(m.bairros)+field("raio","Raio de atendimento em km",m.raioAtendimentoKm,"type=number min=1 max=200")+field("preco","Valor base em R$",m.precoBase==null?"":Number(m.precoBase)/100,"type=number min=0 step=0.01")));
+ if(!d)return "";
+ const city=field("cidade","Cidade",d.cidade);
+ const amt=(k:string,l:string,v:unknown)=>field(k,l+" · R$",v,"type=number min=0 step=0.01");
+ return fold("Atendimento",task("practice","","Salvar atendimento",check("ativo","Disponível para serviços","1",d.ativo)+city+field("estado","UF",d.estado)+field("anos","Anos de experiência",d.anosExperiencia||0,"type=number min=0 max=80 required")+common(d)))+
+ fold("Bairros atendidos",task("region","","Salvar bairros",city+field("uf","UF",d.estado)+list(d.bairros.map(x=>x.bairro.nome))))+
+ fold("Valores por serviço",task("extras","","Salvar preços",amt("precoBabaHora","Babá por hora",d.precoBabaHora)+amt("precoCozinheiraBase","Cozinheira",d.precoCozinheiraBase)+amt("precoPassadeira","Passadeira",d.precoPassadeira)+amt("precoLavadeira","Lavadeira",d.precoLavadeira)+amt("precoCuidadora","Cuidadora",d.precoCuidadora)));
+}
+export const opinion=()=>task("feedback","","Enviar feedback",choose("tipo","Assunto",[["SUGESTAO","Sugestão"],["PROBLEMA","Problema"],["ELOGIO","Elogio"],["OUTRO","Outro"]])+field("nota","Nota de 1 a 5 (opcional)","","type=number min=1 max=5")+area("mensagem","Como podemos melhorar?",1000));

@@ -1,3 +1,5 @@
+import appIcon from "../../../../../dular-mobile/assets/icon.png";
+import heroArt from "../../../../../dular-mobile/assets/images/home_empregador/home_empregador_logo_card.png";
 import img0 from "../../../../../dular-mobile/assets/adaptive-icon.png";
 import img1 from "../../../../../dular-mobile/assets/onboarding/onboardinh_welcome_logo.png";
 import img2 from "../../../../../dular-mobile/assets/onboarding/onboarding-welcome-hero.png";
@@ -13,13 +15,13 @@ import { conferirBancoDoAmbiente } from "@/lib/ambientePreview";
 export const dynamic = "force-dynamic";
 const host = "dular-git-feat-google-play-backend-359-victorsantosyts-projects.vercel.app";
 const origin = "https://" + host;
-const icon = "/brand/dular-mark.png";
+const icon = appIcon.src;
 const start = "/pwa/inicio";
 const manifest = {
-  id: "/pwa/inicio", name: "Dular Homologação", short_name: "Dular HML",
+  id: "/pwa/inicio", name: "Dular", short_name: "Dular",
   start_url: start, scope: "/pwa/", display: "standalone", lang: "pt-BR",
   background_color: "#f5f5ff", theme_color: "#f5f5ff",
-  icons: [{ src: icon, type: "image/png", sizes: "256x256" }],
+  icons: [{ src: icon, type: "image/png", sizes: appIcon.width+"x"+appIcon.height }],
 };
 
 // A tela offline é estática. Nunca armazenar cookies, HTML autenticado ou respostas de API.
@@ -35,6 +37,48 @@ self.addEventListener("fetch",event=>{
 });`;
 
 const client = `
+const dash=document.querySelector("#dash");
+if(dash){
+ const find=dash.querySelector("#find"),category=dash.querySelector("#category");
+ const normalize=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+ function filterPros(){
+  if(!find)return;
+  let count=0,saved=0;
+  dash.querySelectorAll('[data-view="buscar"] .pro').forEach(card=>{
+   card.hidden=(!!category.value&&!card.dataset.tags.split(' ').includes(category.value))||!normalize(card.querySelector("summary").textContent).includes(normalize(find.value.trim()));
+   if(!card.hidden)count++;
+  });
+  dash.querySelectorAll('#saved .pro').forEach(card=>{
+   card.hidden=card.querySelector('button').getAttribute('aria-pressed')!=="true";
+   if(!card.hidden)saved++;
+  });
+  dash.querySelector('#none').hidden=count>0;
+  dash.querySelector('#nofav').hidden=saved>0;
+ }
+ function go(){
+  const [route,tag]=location.hash.slice(1).split("-");
+  const panels=[...dash.querySelectorAll('[data-view]')];
+  const name=panels.some(p=>p.dataset.view===route)?route:"home";
+  panels.forEach(p=>p.hidden=p.dataset.view!==name);
+  dash.querySelectorAll(".dock a").forEach(a=>a.classList.toggle("current",a.hash==="#"+name));
+  if(find&&name==="buscar"){category.value=tag||"";find.value=""}
+  filterPros();window.scrollTo(0,0);
+ }
+ window.addEventListener("hashchange",go);go();
+ if(find){find.oninput=filterPros;category.onchange=filterPros}
+ dash.querySelectorAll('[data-fav]').forEach(btn=>btn.onclick=async()=>{
+  const save=btn.getAttribute("aria-pressed")!=="true",target=btn.dataset.fav;
+  const set=[...dash.querySelectorAll("[data-fav]")].filter(x=>x.dataset.fav===target);
+  set.forEach(x=>x.disabled=true);
+  try{
+   const r=await fetch("/pwa/inicio",{method:"POST",credentials:"same-origin",redirect:"error",headers:{"Content-Type":"application/json","X-Dular-Action":"favorite"},body:JSON.stringify({target,save})});
+   if(r.status!==204)throw Error();
+   set.forEach(x=>x.setAttribute("aria-pressed",String(save)));filterPros();
+  }catch{const notice=dash.querySelector("#dashStatus");notice.textContent="Não foi possível atualizar o favorito.";setTimeout(()=>notice.textContent="",3500)}
+  finally{set.forEach(x=>x.disabled=false)}
+ });
+}
+
 const splash=document.querySelector('#splash');
 if(splash){
  const close=()=>{splash.style.opacity='0';setTimeout(()=>splash.remove(),250)};
@@ -102,6 +146,16 @@ document.querySelectorAll("[data-filter]").forEach(btn=>btn.onclick=()=>{
 
 
 const icons:Record<string,string>={
+ Home:"M2 11L12 2l10 9M5 9v12h5v-7h4v7h5V9",
+ Bell:"M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 21h4",
+ Warning:"M12 3L2 21h20zM12 9v5m0 3v.2",
+ Clock:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2",
+ Chef:"M6 15a5 5 0 0 1 1-10 6 6 0 0 1 10 0 5 5 0 0 1 1 10v6H6zM6 17h12",
+ Baby:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 3q-3 4 1 4M9 11v1m6-1v1m-5 4h4",
+ Broom:"M20 2l-9 10M9 9l6 6-4 6H2zM7 12l5 5",
+ Shirt:"M8 3l-6 4 3 5 2-1v10h10V11l2 1 3-5-6-4q-4 5-8 0",
+ Wash:"M4 2h16v20H4zM4 7h16M17 14a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
+ Help:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3l-1 2m0 3v.2",
  Search:"M16 16l5 5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0",
  Calendar:"M3 5h18v16H3zM7 3v4m10-4v4M3 10h18",
  ShieldCheck:"M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6",
@@ -227,22 +281,155 @@ em{color:#7b4edb;font-style:normal}
 .stage #notice{color:#922d47;margin:10px 0}details{font-size:14px;text-align:center}details ol{text-align:left}
 button:active{transform:scale(.985)}
 @media(prefers-reduced-motion:reduce){#splash img,.stage{animation:none}}
+
+main:has(#dash){padding-inline:16px}
+main:has(#dash)>details{display:none}
+#dash{--a:#7b5cfa;--b:#9b87ff;--soft:#f4f0ff;padding-bottom:calc(94px + env(safe-area-inset-bottom));overflow-wrap:anywhere;font-size:14px}
+#dash.pink{--a:#f7658b;--b:#ff8fb0;--soft:#fff1f5}#dash.green{--a:#4fa38f;--b:#7dcbb5;--soft:#e3f4ef}#dash.neutral{--a:#6b7280;--b:#9ca3af;--soft:#f3f4f6}
+#dash a{color:inherit;text-decoration:none}
+#dash h2{font-size:17px;letter-spacing:-.45px;margin:0}
+#dash i,.bell,.avatar,.topline a{display:grid;place-items:center;border-radius:50%;color:var(--a);background:var(--soft);width:42px;height:42px;flex:none}
+.hello,.heading,.topline,.sos,.pro{display:flex;align-items:center;gap:10px}
+.hello{margin:4px 0 18px;font-size:13px;color:#6b6475}.hello strong{color:#19152a;font-size:19px;letter-spacing:-.45px}
+#dash .avatar{border:2px solid var(--a);color:var(--a);font-size:15px;font-weight:750;position:relative;width:48px;height:48px}
+.avatar:after{content:"";position:absolute;bottom:0;right:0;width:10px;height:10px;border-radius:50%;background:#26c783;border:2px solid white}
+#dash .bell{margin-left:auto;background:white;color:var(--a);box-shadow:0 3px 12px #4825820e;position:relative}
+.bell sup{position:absolute;right:-1px;top:-2px;background:#ff567a;color:white;border-radius:14px;min-width:17px;text-align:center}
+#dash .banner{display:flex;flex-direction:column;justify-content:center;color:white;background:linear-gradient(130deg,var(--a),var(--b));min-height:126px;border-radius:18px;padding:16px;position:relative;overflow:hidden}
+.banner strong{font-size:26px;line-height:1.22;letter-spacing:-.6px;z-index:1}
+.purple .banner strong{font-size:clamp(17px,4.9vw,21px)}.banner em{color:#ffe0eb;font-style:normal}.banner div{font-size:13px;margin-top:7px;color:#ffffffe6;z-index:1}
+.banner img{position:absolute;bottom:3px;right:7px;width:min(35%,128px);height:100px;object-fit:contain}
+.heading{justify-content:space-between;margin:22px 0 11px}#dash .heading a{font-size:12px;font-weight:650;color:var(--a)}
+.sos{border:1px solid #ffd7dd;border-radius:16px;padding:12px;background:#fff4f6;color:#d6415e;margin:12px 0;font-size:12px}
+.sos b{font-size:15px}.sos svg:last-child{margin-left:auto;width:16px}
+.actions,.metrics{display:flex;gap:7px}.actions a,.metrics a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;text-align:center;gap:7px;font-size:clamp(10px,2.75vw,12px);font-weight:650}
+.actions a,.categories a,.tile,.pro,.metrics a,.blank{border:1px solid #ede7f5;padding:13px 3px;border-radius:16px;background:white;box-shadow:0 4px 12px #46257c06}
+#dash .actions i{width:36px;height:36px;border-radius:12px}
+.categories{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.categories a{display:flex;gap:8px;align-items:center;min-height:78px;padding:10px;font-size:clamp(12px,3.35vw,15px);font-weight:700}
+.categories b{margin-left:auto;color:#a79db5}
+#dash .categories i{border-radius:13px;width:36px;height:36px}
+#dash .categories a:first-child i{background:#fff1f5;color:#f7658b}
+#dash .categories a:nth-child(3) i{background:#fff0e2;color:#f47a1f}
+#dash .categories a:nth-child(4) i{background:#e3f4ef;color:#2e6e61}
+.blank,.tile,.pro{padding:16px;margin:10px 0}.blank{text-align:center;color:#6b6475;font-size:13px}
+#dash .tip{display:block;background:var(--soft);color:#504669;padding:16px;border-radius:16px;margin:16px 0}
+#dash summary{color:#514960;font-size:13px;list-style:none}#dash summary strong,.tile strong{font-size:16px;color:#19152a}#dash summary small{float:right;color:var(--a)}
+.pro details{margin:0;padding:0;border:0;flex:1}
+.pro button{width:42px;color:#e84974;background:#fff1f5;padding:6px;min-height:42px}.pro button[aria-pressed=true] svg{fill:currentColor}
+.metrics{margin:14px 0}.metrics b,.metrics svg{color:var(--a);font-size:15px}
+.topline{margin-bottom:18px}#dash .topline a{color:var(--a)}
+#dash input,#dash select{font-size:16px;padding:14px;border:1px solid #ede7f5;border-radius:14px;width:100%;margin:5px 0;background:white;color:#201c34}
+.dock{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,470px);z-index:4;background:white;box-shadow:0 -6px 24px #4a24800c;border-radius:23px 23px 0 0;padding:9px 5px calc(9px + env(safe-area-inset-bottom))}
+#dash .dock a{border:0;box-shadow:none;background:none;padding:0;gap:4px;color:#857d93;font-size:10px}
+#dash .dock i{background:transparent;color:inherit;height:31px}
+#dash .dock .current{color:var(--a)}
+#dash .dock a:nth-child(3) i{width:48px;height:48px;border-radius:50%;background:var(--a);color:white;margin-top:-17px;box-shadow:0 4px 12px #40207023}
+#dashStatus:not(:empty){position:fixed;bottom:115px;left:5%;width:90%;background:#342f48;color:white;padding:14px;border-radius:14px;z-index:6}
 `;
 
 function page(body:string){
  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
- <title>Dular Homologação</title><meta name="theme-color" content="#f5f5ff">
- <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dular HML">
+ <title>Dular</title><meta name="theme-color" content="#f5f5ff">
+ <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dular">
  <link rel="apple-touch-icon" href="${icon}"><link rel="manifest" href="/pwa/manifest.webmanifest">
  <link rel="stylesheet" href="/pwa/style.css"><script defer src="/pwa/app.js"></script></head>
- <body><div id="splash" aria-label="Dular">${art(0,"splashArt")}</div><main>${body.includes('id="flow"')?"":`<header><img src="${icon}" width="48" height="48" alt=""><strong>Dular</strong><span>Homologação</span></header>`}
+ <body><div id="splash" aria-label="Dular">${art(0,"splashArt")}</div><main>${body.includes('id="flow"')||body.includes('id="dash"')?"":`<header><img src="${icon}" width="48" height="48" alt=""><strong>Dular</strong><span>Homologação</span></header>`}
  ${body}${body.includes('id="flow"')?"":'<p role="status" id="notice"></p>'}
  <details><summary>Instalar no iPhone</summary><ol><li>Abra esta página no Safari e toque em <b>Compartilhar</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Se aparecer, ative <b>Abrir como App</b>. Toque em <b>Adicionar</b> e entre pelo novo ícone.</li></ol></details>
  </main></body></html>`;
 }
 const logout='<button data-action="logout">Sair da conta</button>';
 const labels:Record<string,string>={EMPREGADOR:"Empregador",DIARISTA:"Diarista",MONTADOR:"Montador"};
+const esc=(v:unknown)=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+const pretty=(v:string)=>esc(v.toLowerCase().replaceAll("_"," ").replace(/^./,x=>x.toUpperCase()));
+const cash=(v:number)=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const dateLabel=(d:Date)=>d.toLocaleDateString("pt-BR",{timeZone:"UTC"});
+const heading=(name:string,link="",label="Ver todos")=>`<div class="heading"><h2>${name}</h2>${link?'<a href="#'+link+'">'+label+' ›</a>':''}</div>`;
+const empty=(s:string)=>'<div class="blank">'+s+'</div>';
+const actions=(items:string[][])=>'<div class="actions">'+items.map(([href,k,v])=>`<a href="#${href}"><i>${glyph(k)}</i>${v}</a>`).join("")+'</div>';
+const pane=(id:string,title:string,html:string)=>`<div data-view="${id}" hidden><div class="topline"><a aria-label="Voltar" href="#home">${glyph("Back")}</a><h2>${title}</h2></div>${html}</div>`;
+const categories=[["DIARISTA","Diarista","Broom"],["BABA","Babá","Baby"],["COZINHEIRA","Cozinheira","Chef"],["MONTADOR","Montador","Wrench"],["CUIDADORA","Cuidadora","Heart"],["PASSADEIRA","Passadeira","Shirt"],["LAVADEIRA","Lavadeira","Wash"]];
+const grid=(n:number)=>'<div class="categories">'+categories.slice(0,n).map(([key,label,k])=>`<a href="#buscar-${key}"><i>${glyph(k)}</i>${label}<b>›</b></a>`).join("")+'</div>';
+const sos='<div class="sos">'+glyph("Warning")+'<div><b>SOS / Emergência</b><br>Desativado na homologação</div>'+glyph("Lock")+'</div>';
+
+async function dashboard(id:string,role:string){
+ const {prisma}=await import("@/lib/prisma");
+ const emp=role==="EMPREGADOR",mont=role==="MONTADOR";
+ const where=emp?{clientId:id}:mont?{montadorId:id}:{diaristaId:id};
+ const [me,rows,news,unread,chats,restrictions,earnings]=await Promise.all([
+  prisma.user.findUniqueOrThrow({where:{id},select:{nome:true,genero:true,safeScore:{select:{score:true}},empregadorPerfil:{select:{cidade:true,cidadeAtual:true}},diaristaProfile:{select:{verificacao:true,ativo:true}},montadorPerfil:{select:{verificado:true,ativo:true}}}}),
+  prisma.servico.findMany({where:{...where,status:{not:"RASCUNHO"}},select:{tipo:true,status:true,data:true,hora:true,turno:true,cidade:true,bairro:true,precoFinal:true,cliente:{select:{nome:true}},montador:{select:{nome:true}},diarista:{select:{nome:true}}},orderBy:{data:"desc"},take:100}),
+  prisma.notification.findMany({where:{userId:id},orderBy:{createdAt:"desc"},take:40,select:{title:true,body:true,readAt:true,createdAt:true}}),
+  prisma.notification.count({where:{userId:id,readAt:null}}),
+  prisma.chatRoom.findMany({where:{servico:{is:where},exclusoes:{none:{userId:id}},messages:{some:{}}},take:40,orderBy:{createdAt:"desc"},select:{servico:{select:{tipo:true,data:true}},messages:{select:{content:true,senderId:true,type:true,readAt:true},orderBy:{createdAt:"desc"},take:40}}}),
+  prisma.userRestriction.count({where:{userId:id,revokedAt:null,OR:[{expiresAt:null},{expiresAt:{gt:new Date()}}]}}),
+  emp?null:prisma.servico.aggregate({where:{...where,status:{in:["FINALIZADO","CONCLUIDO"]}},_sum:{precoFinal:true}})
+ ]);
+ const name=me.nome.trim().split(/\s+/)[0]||"Dular";
+ const theme=emp?"purple":me.genero==="FEMININO"?"pink":me.genero==="MASCULINO"?"green":"neutral";
+ const timeZone="America/Cuiaba";
+ const today=new Intl.DateTimeFormat("sv-SE",{timeZone}).format(new Date());
+ const day=(r:typeof rows[number])=>r.data.toISOString().slice(0,10);
+ const done=(r:typeof rows[number])=>["RECUSADO","CANCELADO","FINALIZADO","CONCLUIDO"].includes(r.status);
+ const pending=rows.filter(r=>!done(r)).sort((a,b)=>(day(a)+(a.hora||"")).localeCompare(day(b)+(b.hora||"")));
+ const finished=rows.filter(done);
+ const agenda=pending.filter(r=>day(r)>=today);
+ const scheduled=agenda.filter(r=>day(r)===today);
+ const service=(r:typeof rows[number])=>`<details class="tile"><summary><strong>${pretty(r.tipo)}</strong><small>${pretty(r.status)}</small><br>${dateLabel(r.data)} · ${r.hora?esc(r.hora):pretty(r.turno)}</summary><p>${esc((emp?(r.montador||r.diarista):r.cliente)?.nome.split(" ")[0]||"")} · ${esc(r.bairro)} · ${esc(r.cidade)}</p><b>${cash(r.precoFinal/100)}</b></details>`;
+ const list=(a:typeof rows,none="Nenhum serviço nesta lista.")=>a.map(service).join("")||empty(none);
+ const top=`<div class="hello"><a class="avatar" href="#perfil">${esc(name.slice(0,2).toUpperCase())}</a><div><strong>Olá, ${esc(name)}${emp?"! 👋":mont?"":"!"}</strong><br>${emp?"O que vamos cuidar hoje?":mont?"Sua rotina profissional no Dular":"Que bom te ver por aqui!"}</div><a class="bell" aria-label="Notificações" href="#avisos">${glyph("Bell")}${unread?'<sup>'+Math.min(unread,9)+(unread>9?"+":"")+'</sup>':""}</a></div>`;
+ const nav=actions([["home","Home","Início"],emp?["buscar","Search","Buscar"]:["agenda","Calendar","Agenda"],["pedidos","Case",role==="DIARISTA"?"Serviços":"Solicitações"],["mensagens","MessageCircle","Mensagens"],["perfil","User","Perfil"]]);
+ const money=cash((earnings?._sum.precoFinal||0)/100);
+ const balance=me.safeScore?.score??"Sem histórico";
+ const verify=(mont?me.montadorPerfil?.verificado:me.diaristaProfile?.verificacao==="VERIFICADO")?"Em dia":"Pendente";
+ const stats=`<div class="metrics"><a href="#perfil">${glyph("ShieldCheck")}Verificação<b>${verify}</b></a><a href="#perfil">${glyph("Star")}SafeScore<b>${balance}</b></a></div>`;
+ const unreadChat=chats.reduce((n,c)=>n+c.messages.filter(m=>!m.readAt&&m.senderId!==id).length,0);
+ let more="",body="";
+ if(emp){
+  const [ds,ms,favs]=await Promise.all([
+   prisma.diaristaProfile.findMany({where:{ativo:true,verificacao:"VERIFICADO",user:{is:{status:"ATIVO",role:"DIARISTA"}}},select:{userId:true,user:{select:{nome:true}},cidade:true,estado:true,servicosOferecidos:true,notaMedia:true,totalServicos:true,bio:true},orderBy:{notaMedia:"desc"},take:100}),
+   prisma.montadorPerfil.findMany({where:{ativo:true,verificado:true,user:{is:{status:"ATIVO",role:"MONTADOR"}}},select:{userId:true,user:{select:{nome:true}},cidade:true,estado:true,rating:true,totalServicos:true,bio:true},orderBy:{rating:"desc"},take:100}),
+   prisma.empregadorFavorito.findMany({where:{empregadorUserId:id},select:{profissionalUserId:true}})
+  ]);
+  const city=me.empregadorPerfil?.cidadeAtual||me.empregadorPerfil?.cidade;
+  const pros=[...ds.map(d=>({...d,tags:d.servicosOferecidos.length?d.servicosOferecidos:["DIARISTA"],score:d.notaMedia})),...ms.map(d=>({...d,tags:["MONTADOR"],score:d.rating}))];
+  const pro=(d:typeof pros[number])=>{
+   const liked=favs.some(f=>f.profissionalUserId===d.userId);
+   return `<div class="pro" data-tags="${esc(d.tags.join(" "))}"><details><summary><strong>${esc(d.user.nome)}</strong><br>${esc(d.cidade||"")} · ★ ${d.score.toFixed(1)} · ${d.totalServicos} serviços</summary><p>${d.tags.map(pretty).join(" · ")}</p>${esc(d.bio)}</details><button data-fav="${esc(d.userId)}" aria-label="Favorito" aria-pressed="${liked}">${glyph("Heart")}</button></div>`;
+  };
+  const quick=actions([["pedidos","FileText","Solicitações"],["favoritos","Heart","Favoritos"],["historico","Clock","Histórico"],["mensagens","MessageCircle","Mensagens"]]);
+  body=`<div class="banner"><strong>Encontre a diarista<br><em>ideal</em> para você</strong><div>Profissionais de confiança<br>perto de você. ❤️</div><img src="${heroArt.src}" alt=""></div>
+   ${heading("Ações rápidas","acoes","Ver todas")}${sos}${quick}
+   ${heading("Quem você precisa hoje?","categorias")}${grid(4)}
+   ${heading("Profissionais sugeridas","buscar-DIARISTA","Ver todas")}
+   ${pros.filter(d=>d.tags.includes("DIARISTA")&&(!city||d.cidade===city)).slice(0,4).map(pro).join("")||empty("Nenhum profissional sugerido ainda. Toque em uma categoria acima para começar.")}
+   <a class="tip" href="#categorias"><b>Mais tempo para o que importa!</b><br>Conte com a Dular e tenha mais leveza no seu dia a dia. ›</a>`;
+  more=pane("acoes","Ações rápidas",quick+grid(7))+pane("categorias","Categorias",grid(7))+
+   pane("buscar","Buscar profissionais",'<input id="find" placeholder="Nome ou cidade" aria-label="Nome ou cidade"><select id="category" aria-label="Categoria"><option value="">Todas as categorias</option>'+categories.map(([k,l])=>'<option value="'+k+'">'+l+'</option>').join("")+'</select>'+pros.map(pro).join("")+'<p id="none">Nenhum profissional verificado encontrado.</p>')+
+   pane("favoritos","Favoritos",'<div id="saved">'+pros.map(pro).join("")+'</div><p id="nofav">Nenhum favorito disponível.</p>');
+ }else{
+  const quick=actions([["agenda","Calendar","Agendamentos"],["ganhos","Wallet","Meus ganhos"],["mensagens","MessageCircle","Mensagens"],["suporte","Help","Suporte"]]);
+  body=`<a class="banner" href="#ganhos">Ganhos totais<strong>${money} ›</strong></a>
+   ${mont?heading("Próximo serviço","agenda")+list(agenda.filter(r=>r.status!=="SOLICITADO").slice(0,1),"Sem serviço agendado"):""}
+   ${stats}${sos}
+   ${mont?"":heading("Agendamentos de hoje","agenda")+list(scheduled,"Nenhum agendamento para hoje.")}
+   ${heading("Ações rápidas")}${quick}${heading("Meu desempenho")}
+   <div class="metrics"><a href="#agenda"><b>${agenda.length}</b>Agendamentos</a><a href="#mensagens"><b>${unreadChat}</b>Mensagens</a><a href="#perfil"><b>${restrictions}</b>Restrições</a></div>
+   <div class="tip"><b>Dica de hoje</b><br>Mantenha seu perfil sempre atualizado para receber mais agendamentos!</div>`;
+  more=pane("ganhos","Meus ganhos",'<div class="banner">Serviços concluídos<strong>'+money+'</strong></div>'+list(finished.filter(r=>["FINALIZADO","CONCLUIDO"].includes(r.status))))+pane("suporte","Suporte",'<div class="tile">Para consultar um serviço, abra Agenda e toque no cartão. Para trocar de conta, acesse Perfil e escolha Sair da conta.</div>');
+ }
+ const messages=chats.map(c=>`<details class="tile"><summary>${pretty(c.servico.tipo)} · ${dateLabel(c.servico.data)}</summary>${c.messages.slice().reverse().map(m=>'<p><b>'+(m.senderId===id?"Você":"Contato")+'</b> · '+(m.type==="TEXT"?esc(m.content):"Anexo indisponível")+'</p>').join("")}</details>`).join("");
+ const profile=`<div class="tile"><strong>${esc(me.nome)}</strong><p>${labels[role]} · Homologação</p>SafeScore · ${balance}<p>Restrições ativas · ${restrictions}</p></div>${emp?"":stats}<a class="tip" href="#historico">Histórico de serviços ›</a>${logout}`;
+ return page(`<div id="dash" class="${theme}"><div data-view="home">${top}${body}</div>${more}
+ ${pane("agenda","Agenda",list(agenda))}${pane("historico","Histórico",list(finished))}
+ ${pane("pedidos",role==="DIARISTA"?"Serviços":"Solicitações",'<a class="tip" href="#historico">Ver histórico ›</a>'+list(pending))}
+ ${pane("perfil","Perfil",profile)}${pane("mensagens","Mensagens",messages||empty("Nenhuma conversa disponível."))}
+ ${pane("avisos","Notificações",news.map(n=>'<details class="tile"><summary>'+(n.readAt?"":"● ")+esc(n.title)+'</summary><p>'+esc(n.body)+'</p></details>').join("")||empty("Nenhuma notificação."))}
+ <div class="dock">${nav}</div><p role="status" id="dashStatus"></p></div>`);
+}
+
 async function home(requested:string|null){
  const e=process.env;
  const urls=[e.AUTH_URL,e.NEXTAUTH_URL].filter(Boolean);
@@ -257,16 +444,7 @@ async function home(requested:string|null){
  const role=user?.role;
  if(!role||user?.status!=="ATIVO"||!Object.hasOwn(labels,role))return page('<h1>Perfil indisponível</h1><p>Entre com uma conta de teste ativa e com perfil definido.</p>'+logout);
  if(requested && requested!==role)return page(`<h1>Perfil já vinculado</h1><p>Esta conta pertence ao perfil ${labels[role]}. Saia para escolher outra conta ou abra seu perfil atual.</p><p><a href="/pwa/inicio">Abrir meu perfil</a></p>${logout}`);
- const where=role==="EMPREGADOR"?{clientId:id}:role==="DIARISTA"?{diaristaId:id}:{montadorId:id};
- const rows=await prisma.servico.findMany({where:{...where,status:{not:"RASCUNHO"}},select:{tipo:true,data:true,status:true},orderBy:{data:"desc"},take:50});
- const cards=rows.map(r=>{
-  const done=["RECUSADO","CANCELADO","FINALIZADO","CONCLUIDO"].includes(r.status);
-  const fmt=(value:string)=>value.toLowerCase().replaceAll("_"," ").replace(/^./,c=>c.toUpperCase());
-  return `<article data-group="${done?"fim":"aberto"}"><div><b>${fmt(r.tipo)}</b><br><small>${r.data.toLocaleDateString("pt-BR",{timeZone:"UTC"})}</small></div><span>${fmt(r.status)}</span></article>`;
- }).join("");
- return page(`<small>${labels[role]}</small><h1>Meus serviços</h1><p>Até 50 serviços mais recentes por data.</p>
- <nav><button data-filter="todos" aria-pressed="true">Todos</button><button data-filter="aberto" aria-pressed="false">Abertos</button><button data-filter="fim" aria-pressed="false">Encerrados</button></nav>
- ${cards}<p id="empty" ${cards?"hidden":""}>Nenhum serviço nesta lista.</p>${logout}`);
+ return dashboard(id,role);
 }
 
 export async function GET(req:Request){
@@ -289,4 +467,30 @@ export async function GET(req:Request){
    catch{return send(page('<h1>Serviço indisponível</h1><p>Não foi possível carregar a homologação.</p><a href="/pwa/inicio">Tentar novamente</a>'),"text/html",503)}
   default:return new Response(null,{status:404});
  }
+}
+
+export async function POST(req:Request){
+ const url=new URL(req.url);
+ if(url.pathname!==start||url.protocol!=="https:"||req.headers.get("host")!==host||req.headers.get("origin")!==origin||process.env.VERCEL_ENV!=="preview"||process.env.VERCEL_GIT_COMMIT_REF!=="feat/google-play-backend-359")return new Response(null,{status:404});
+ if(req.headers.get("content-type")!=="application/json"||req.headers.get("x-dular-action")!=="favorite")return new Response(null,{status:400});
+ try{
+  conferirBancoDoAmbiente();
+  const {auth}=await import("@/lib/auth-oauth");
+  const id=(await auth())?.user?.id;
+  if(!id)return new Response(null,{status:401});
+  const {target,save}=await req.json();
+  if(typeof target!=="string"||!target||target.length>128||target===id||typeof save!=="boolean")return new Response(null,{status:400});
+  const {prisma}=await import("@/lib/prisma");
+  const ok=await prisma.$transaction(async tx=>{
+   const account=await tx.user.findFirst({where:{id,role:"EMPREGADOR",status:"ATIVO"},select:{id:true}});
+   if(!account)return false;
+   const pro=await tx.user.findFirst({where:{id:target,status:"ATIVO",OR:[{role:"DIARISTA",diaristaProfile:{is:{ativo:true,verificacao:"VERIFICADO"}}},{role:"MONTADOR",montadorPerfil:{is:{ativo:true,verificado:true}}}]},select:{role:true}});
+   if(!pro||(pro.role!=="DIARISTA"&&pro.role!=="MONTADOR"))return false;
+   const key={empregadorUserId:id,profissionalUserId:target,tipo:pro.role};
+   if(save)await tx.empregadorFavorito.upsert({where:{empregadorUserId_profissionalUserId_tipo:key},create:key,update:{}});
+   else await tx.empregadorFavorito.deleteMany({where:key});
+   return true;
+  });
+  return new Response(null,{status:ok?204:403});
+ }catch{return new Response(null,{status:400})}
 }

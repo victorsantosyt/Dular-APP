@@ -5,6 +5,7 @@ import { conferirBancoDoAmbiente } from "@/lib/ambientePreview";
 import { isProfileRole, ensureUserRoleProfile } from "@/lib/userProfiles";
 import { pwaPreview } from "@/lib/pwaScope";
 import { HORARIOS } from "../../../dular-mobile/src/screens/empregador/service-flow/agendaDisponivel";
+import { POST as incident } from "@/app/api/incidentes/route";
 import { POST as feedback } from "@/app/api/feedback/route";
 import { PUT as bairros } from "@/app/api/diarista/bairros/route";
 import { POST as create } from "@/app/api/servicos/route";
@@ -40,7 +41,7 @@ export async function operate(req:Request){
  if(!user||user.status!=="ATIVO")return fail("Conta indisponível.",403);
  const raw=await req.text();
  if(raw.length>12000)return fail("Pedido muito grande.");
- const {action,id="",data:d={}}=JSON.parse(raw);
+ const {action,id="",data:d={},expectedRole}=JSON.parse(raw);
  if(typeof action!=="string"||typeof id!=="string"||id.length>128||!d||typeof d!=="object"||Array.isArray(d))return fail("Dados inválidos.");
  if(action==="register"&&!user.role&&isProfileRole(d.role)){
   const role=d.role;
@@ -52,6 +53,7 @@ export async function operate(req:Request){
   return Response.json({ok:true});
  }
  const role=user.role;
+ if(expectedRole&&expectedRole!==role)return fail("A conta mudou. Atualize a página.",409);
  if(!isProfileRole(role)||(empOnly.includes(action)&&role!=="EMPREGADOR")||(proOnly.includes(action)&&role==="EMPREGADOR"))return fail("Perfil incompatível.",403);
  return pwaPreview.run(true,async()=>{
   const params={params:Promise.resolve({id})};
@@ -84,6 +86,7 @@ export async function operate(req:Request){
    res=action==="message"?await message(input({type:"TEXT",content:String(d.content||"").trim()}),ctx):await messages(input({},"GET"),ctx);
   }else if(action==="readAll")res=await readAll(input({},"PATCH"));
   else if(action==="read")res=await readOne(input({},"PATCH"),params);
+  else if(action==="incident"&&id&&typeof d.descricao==="string"&&d.descricao.trim().length>=5)res=await incident(input({serviceId:id,categoria:d.categoria,subtipo:d.subtipo,gravidade:d.gravidade,descricao:d.descricao}));
   else if(action==="feedback")res=await feedback(input({tipo:d.tipo,mensagem:d.mensagem,nota:d.nota||undefined,origem:"Perfil",plataforma:"PWA",appVersao:"05"}));
   else if(action==="region"&&role==="DIARISTA")res=await bairros(input({cidade:d.cidade,uf:d.uf,bairros:d.bairros},"PUT"));
   else if(action==="practice"&&role==="DIARISTA")res=await diarista(input({ativo:!!d.ativo,cidade:d.cidade,estado:d.estado,atendeTodaCidade:!!d.toda,valorACombinar:!!d.combinar,anosExperiencia:+d.anos},"PATCH"));
@@ -101,8 +104,12 @@ export async function operate(req:Request){
   else return fail("Ação indisponível.");
   const result=await res.json().catch(()=>null);
   if(!res.ok||!result||result.ok===false){
-   const reason=result?.message||result?.error?.message||result?.error;
+   const reason=Array.isArray(result?.motivos)&&result.motivos.length?"Confira o perfil · "+result.motivos.map((k:string)=>String(k).replaceAll("_"," ")).join(", "):result?.message||result?.error?.message||result?.error;
    return fail(res.status<500&&typeof reason==="string"&&reason.length<=250&&!/prisma|postgres|token|secret|stack/i.test(reason)?reason:"Não foi possível concluir. Atualize a página e confira o status.",res.status>=400?res.status:409);
+  }
+  if(action==="accept"){
+   const saved=await prisma.servico.findFirst({where:{id,OR:[{diaristaId:actor},{montadorId:actor}]},select:{status:true}});
+   if(saved?.status!=="ACEITO")return fail("Aceite não confirmado. Confira a agenda.",409);
   }
   return Response.json({ok:true,servicoId:action==="create"?result.servicoId:undefined});
  });

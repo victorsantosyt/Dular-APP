@@ -6,7 +6,7 @@ export const flowJS=String.raw`;(()=>{
   if(document.hidden)return;
   try{
    const r=await fetch("/pwa/version.json",{cache:"no-store",redirect:"error"});
-   if(r.ok&&(await r.json()).version!=="05"&&!$("upgrade5")){
+   if(r.ok&&(await r.json()).version!=="05.1"&&!$("upgrade5")){
     const link=document.createElement("a");link.href="/pwa/inicio?atualizar="+Date.now();link.id="upgrade5";link.textContent="Nova versão disponível · Atualizar";
     document.body.append(link);
    }
@@ -89,6 +89,16 @@ export const flowJS=String.raw`;(()=>{
  }
  all("[data-hire]").forEach(b=>b.onclick=()=>location.hash="contratar-"+b.closest(".person").dataset.person);
  window.addEventListener("hashchange",route);route();
+ if($("receipt")&&history.state?.lastAction){
+  const {jobId,lastAction}=history.state;
+  const job=all("[data-job]").find(n=>n.dataset.job===jobId&&n.closest("[data-view]")?.hidden===false);
+  const el=$("receipt");
+  if(job)job.open=true;
+  el.textContent=lastAction==="accept"?(job?.dataset.state==="ACEITO"?"Solicitação aceita · confira sua agenda":"Confira o status atual em Serviços."):lastAction==="message"?"Mensagem enviada":"Alterações registradas";
+  el.hidden=false;
+  history.replaceState({protocol:history.state.protocol},"",location.href);
+  setTimeout(()=>el.hidden=true,5500);
+ }
  for(const f of all(".operation"))f.onsubmit=async e=>{
   e.preventDefault();
   const action=f.dataset.op,id=f.dataset.id,btn=f.querySelector(".primary"),msg=f.querySelector(".result");
@@ -98,17 +108,24 @@ export const flowJS=String.raw`;(()=>{
    if(step===4&&get("tipo").value==="MONTADOR"&&get("observacoes").value.trim().length<20){msg.textContent="Descreva o serviço em pelo menos 20 caracteres.";return}
    show(step+1);return;
   }
-  if(["register","accept","refuse","cancel","begin","finish","confirm","decide","rate","rateClient"].includes(action)&&!confirm(btn.textContent+"?"))return;
+  if(["register","accept","refuse","cancel","begin","finish","confirm","decide","rate","rateClient","incident"].includes(action)&&!f.dataset.check){
+   const label=btn.textContent;
+   f.dataset.check="1";btn.textContent="Sim, "+label.toLowerCase();
+   msg.textContent=label+"? ";
+   const back=document.createElement("button");back.type="button";back.textContent="Voltar";
+   back.onclick=()=>{delete f.dataset.check;btn.textContent=label;msg.textContent=""};
+   msg.append(back);btn.scrollIntoView({block:"center"});return;
+  }
   btn.disabled=true;msg.textContent="Enviando…";
   try{
-   const res=await fetch("/pwa/inicio",{method:"POST",credentials:"same-origin",redirect:"error",headers:{"Content-Type":"application/json","X-Dular-Action":"service"},body:JSON.stringify({action,id,data:payload(f)})});
+   const res=await fetch("/pwa/inicio",{method:"POST",credentials:"same-origin",redirect:"error",headers:{"Content-Type":"application/json","X-Dular-Action":"service"},body:JSON.stringify({action,id,expectedRole:$("dash")?.dataset.role,data:payload(f)})});
    const result=await res.json();
-   if(!res.ok||!result.ok){msg.textContent=result.error||"Revise os dados.";btn.disabled=false;return}
-   const dest=action==="create"?"#sucesso":action==="feedback"?"#obrigado":action==="register"?"#perfil":location.hash;
-   history.replaceState({protocol:result.servicoId?"Protocolo · "+result.servicoId:""},"","/pwa/inicio"+dest);
+   if(!res.ok||!result.ok){msg.textContent=result.error||"Revise os dados.";msg.scrollIntoView({block:"center"});btn.disabled=false;return}
+   const dest=action==="incident"?"#relatado":action==="accept"?"#pedidos":action==="create"?"#sucesso":action==="feedback"?"#obrigado":action==="register"?"#perfil":location.hash;
+   history.replaceState({lastAction:action,jobId:id,protocol:result.servicoId?"Protocolo · "+result.servicoId:""},"","/pwa/inicio"+dest);
    location.reload();
   }catch{msg.textContent="Não foi possível confirmar. Atualize a página antes de repetir.";btn.disabled=false}
  };
 })();`;
 export const flowCSS=`
-.revision,.launch5,.launch5 a{display:flex;align-items:center;justify-content:space-between;gap:8px}.revision{font-size:12px;color:var(--a);font-weight:700;margin:8px 0}.revision button{background:var(--soft);color:var(--a);border-radius:20px;padding:9px 14px;font-weight:700}.launch5 a{background:var(--a);color:white;font-weight:700;padding:14px 10px;border-radius:15px;justify-content:center;flex:1;min-height:54px;text-align:center}.launch5 a+a{background:var(--soft);color:var(--a);flex:.72}.launch5 svg{width:19px;flex:none}.next5{display:block;padding:14px 16px;background:white;border-radius:16px;border:1px solid #e9e5f4;margin:12px 0;font-weight:650;line-height:1.6}#upgrade5{position:fixed;top:calc(12px + env(safe-area-inset-top));left:5%;width:90%;background:#402787;color:white;border-radius:16px;padding:18px;z-index:60;text-align:center}.person p{max-height:160px;overflow:auto}.operation{margin:14px 0;text-align:left}.operation fieldset{padding:0;border:0;min-width:0;margin:18px 0}.operation legend{font-size:20px;font-weight:750}.operation label{display:block;margin:12px 0;font-weight:600}.operation input:not([type=checkbox]),.operation select,.operation textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:46px;font:inherit;font-size:16px;background:white;border:1px solid #e5e1ef;border-radius:14px;color:#272036;padding:11px;margin-top:6px}.operation .check,.line{display:flex;align-items:center;gap:8px}.line{justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}.operation .check input{width:20px;height:20px;margin:0;accent-color:var(--a)}.operation .primary,#dash .person .primary,#prev{display:block;width:100%;color:white;background:var(--a,#7b4edb);min-height:48px;border-radius:16px;padding:10px;font-weight:700}#prev{background:var(--soft);color:var(--a);margin-top:10px}.result{color:#a22b48}#review,[data-room] p{white-space:pre-line;line-height:1.7}#dash .pro{flex-wrap:wrap}#dash .pro details{flex:1;min-width:0}#dash .openPro{order:3;width:100%;color:var(--a);font-weight:700;padding:8px 0}#dash details details{padding:12px 0;border-top:1px solid #eee}#dash [hidden]{display:none!important}`;
+#receipt{background:#def7ec;color:#125842;border-radius:14px;padding:16px;margin-bottom:12px;font-weight:700}.result:not(:empty){padding:14px;border-radius:14px;background:#fff3ef;font-weight:650}.result button{background:white;color:#463477;border-radius:12px;padding:10px}.revision,.launch5,.launch5 a{display:flex;align-items:center;justify-content:space-between;gap:8px}.revision{font-size:12px;color:var(--a);font-weight:700;margin:8px 0}.revision button{background:var(--soft);color:var(--a);border-radius:20px;padding:9px 14px;font-weight:700}.launch5 a{background:var(--a);color:white;font-weight:700;padding:14px 10px;border-radius:15px;justify-content:center;flex:1;min-height:54px;text-align:center}.launch5 a+a{background:var(--soft);color:var(--a);flex:.72}.launch5 svg{width:19px;flex:none}.next5{display:block;padding:14px 16px;background:white;border-radius:16px;border:1px solid #e9e5f4;margin:12px 0;font-weight:650;line-height:1.6}#upgrade5{position:fixed;top:calc(12px + env(safe-area-inset-top));left:5%;width:90%;background:#402787;color:white;border-radius:16px;padding:18px;z-index:60;text-align:center}.person p{max-height:160px;overflow:auto}.operation{margin:14px 0;text-align:left}.operation fieldset{padding:0;border:0;min-width:0;margin:18px 0}.operation legend{font-size:20px;font-weight:750}.operation label{display:block;margin:12px 0;font-weight:600}.operation input:not([type=checkbox]),.operation select,.operation textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:46px;font:inherit;font-size:16px;background:white;border:1px solid #e5e1ef;border-radius:14px;color:#272036;padding:11px;margin-top:6px}.operation .check,.line{display:flex;align-items:center;gap:8px}.line{justify-content:space-between;padding:10px 0;border-bottom:1px solid #eee}.operation .check input{width:20px;height:20px;margin:0;accent-color:var(--a)}.operation .primary,#dash .person .primary,#prev{display:block;width:100%;color:white;background:var(--a,#7b4edb);min-height:48px;border-radius:16px;padding:10px;font-weight:700}#prev{background:var(--soft);color:var(--a);margin-top:10px}.result{color:#a22b48}#review,[data-room] p{white-space:pre-line;line-height:1.7}#dash .pro{flex-wrap:wrap}#dash .pro details{flex:1;min-width:0}#dash .openPro{order:3;width:100%;color:var(--a);font-weight:700;padding:8px 0}#dash details details{padding:12px 0;border-top:1px solid #eee}#dash [hidden]{display:none!important}`;

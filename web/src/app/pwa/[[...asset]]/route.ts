@@ -1,5 +1,5 @@
 import { SAFE_SCORE_GUIDE, faixaDoScore } from "../../../../../shared/safescore/guia";
-import {opinion,practice,task,person,booking,controls,settings} from "@/lib/pwaViews";
+import {legalTermos,legalPrivacidade,opinion,practice,task,person,booking,controls,settings} from "@/lib/pwaViews";
 import {flowJS,flowCSS} from "@/lib/pwaClient";
 import appIcon from "../../../../../dular-mobile/assets/icon.png";
 import heroArt from "../../../../../dular-mobile/assets/images/home_empregador/home_empregador_logo_card.png";
@@ -337,7 +337,7 @@ function page(body:string){
  <title>Dular</title><meta name="theme-color" content="#f5f5ff">
  <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dular">
  <link rel="apple-touch-icon" href="${icon}"><link rel="manifest" href="/pwa/manifest.webmanifest">
- <link rel="stylesheet" href="/pwa/style.css?v=05"><script defer src="/pwa/app.js?v=05"></script></head>
+ <link rel="stylesheet" href="/pwa/style.css?v=051"><script defer src="/pwa/app.js?v=051"></script></head>
  <body><div id="splash" aria-label="Dular">${art(0,"splashArt")}</div><main>${body.includes('id="flow"')||body.includes('id="dash"')?"":`<header><img src="${icon}" width="48" height="48" alt=""><strong>Dular</strong><span>Homologação</span></header>`}
  ${body}${body.includes('id="flow"')?"":'<p role="status" id="notice"></p>'}
  <details><summary>Instalar no iPhone</summary><ol><li>Abra esta página no Safari e toque em <b>Compartilhar</b>.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Se aparecer, ative <b>Abrir como App</b>. Toque em <b>Adicionar</b> e entre pelo novo ícone.</li></ol></details>
@@ -386,7 +386,7 @@ async function dashboard(id:string,role:string){
  const finished=rows.filter(done);
  const agenda=pending.filter(r=>day(r)>=today);
  const scheduled=agenda.filter(r=>day(r)===today);
- const service=(r:typeof rows[number])=>`<details class="tile"><summary><strong>${pretty(r.tipo)}</strong><small>${pretty(r.status)}</small><br>${dateLabel(r.data)} · ${r.hora?esc(r.hora):pretty(r.turno)}</summary><p>${esc((emp?(r.montador||r.diarista):r.cliente)?.nome.split(" ")[0]||"")} · ${esc(r.bairro)} · ${esc(r.cidade)}</p><b>${r.precoFinal?cash(r.precoFinal/100):"A combinar"}</b>${controls(r,emp,id,today)}</details>`;
+ const service=(r:typeof rows[number])=>`<details class="tile" data-job="${esc(r.id)}" data-state="${esc(r.status)}"><summary><strong>${pretty(r.tipo)}</strong><small>${pretty(r.status)}</small><br>${dateLabel(r.data)} · ${r.hora?esc(r.hora):pretty(r.turno)}</summary><p>${esc((emp?(r.montador||r.diarista):r.cliente)?.nome.split(" ")[0]||"")} · ${esc(r.bairro)} · ${esc(r.cidade)}</p><b>${r.precoFinal?cash(r.precoFinal/100):"A combinar"}</b>${controls(r,emp,id,today)}</details>`;
  const list=(a:typeof rows,none="Nenhum serviço nesta lista.")=>a.map(service).join("")||empty(none);
  const top=`<div class="hello"><a class="avatar" href="#perfil">${esc(name.slice(0,2).toUpperCase())}</a><div><strong>Olá, ${esc(name)}${emp?"! 👋":mont?"":"!"}</strong><br>${emp?"O que vamos cuidar hoje?":mont?"Sua rotina profissional no Dular":"Que bom te ver por aqui!"}</div><a class="bell" aria-label="Notificações" href="#avisos">${glyph("Bell")}${unread?'<sup>'+Math.min(unread,9)+(unread>9?"+":"")+'</sup>':""}</a></div>`;
  const nav=actions([["home","Home","Início"],emp?["buscar","Search","Buscar"]:["agenda","Calendar","Agenda"],["pedidos","Case",role==="DIARISTA"?"Serviços":"Solicitações"],["mensagens","MessageCircle","Mensagens"],["perfil","User","Perfil"]]);
@@ -443,8 +443,9 @@ async function dashboard(id:string,role:string){
  pane("conta","Minha conta",settings(addresses,me,role)+practice(role==="DIARISTA"?me.diaristaProfile:null,mont?me.montadorPerfil:null))+
  pane("ajuda","Ajuda e suporte",'<div class="tile"><b>Como acompanhar um pedido?</b><p>Abra Solicitações ou Serviços e toque no cartão para ver os detalhes, a data e as ações disponíveis.</p></div>'+jump("pedidos","Meus pedidos")+jump("feedback","Informar um problema"));
  if(!emp)more+=pane("carteira","Carteira",'<div class="banner">Créditos disponíveis<strong>'+(wallet?.balance??0)+'</strong></div>'+jump("ganhos","Meus ganhos")+'<div class="tile"><strong>Meu plano</strong><p>'+(plan?pretty(plan.plan)+' · '+pretty(plan.status):"Sem assinatura registrada")+'</p>'+(plan?.expiresAt?'Vencimento · '+dateLabel(plan.expiresAt):'')+'</div><p>Compras e PIX desativados na homologação.</p>');
- const profile=`<div class="tile"><strong>${esc(me.nome)}</strong><p>${labels[role]} · Homologação</p>SafeScore · ${balance}<p>Restrições ativas · ${restrictions}</p></div>${emp?jump("score","SafeScore")+jump("documentos","Verificação de identidade"):stats+jump("carteira","Carteira e plano")}${jump("conta",emp?"Dados e endereços":"Dados, serviços e atendimento")}${jump("ajuda","Ajuda e suporte")}${jump("feedback","Enviar feedback")}<a class="tip" href="#historico">Histórico de serviços ›</a>${logout}`;
- return page(`<div id="dash" class="${theme}"><div data-view="home">${top}<div class="revision"><span>Dular 05 · ${labels[role]}</span><button type="button" id="refresh5">Atualizar ↻</button></div>
+ more+=pane("termos","Termos de uso",legalTermos())+pane("privacidade","Privacidade",legalPrivacidade())+pane("relatado","Relato registrado",jump("pedidos","Ver serviços"));
+ const profile=`<div class="tile"><strong>${esc(me.nome)}</strong><p>${labels[role]} · Homologação</p>SafeScore · ${balance}<p>Restrições ativas · ${restrictions}</p></div>${emp?jump("score","SafeScore")+jump("documentos","Verificação de identidade"):stats+jump("carteira","Carteira e plano")}${jump("conta",emp?"Dados e endereços":"Dados, serviços e atendimento")}${jump("ajuda","Ajuda e suporte")}${jump("feedback","Enviar feedback")}<a class="tip" href="#historico">Histórico de serviços ›</a>${jump("termos","Termos de uso")}${jump("privacidade","Privacidade")}${logout}`;
+ return page(`<div id="dash" data-role="${role}" class="${theme}"><div id="receipt" role="status" hidden></div><div data-view="home">${top}<div class="revision"><span>Dular 05.1 · ${labels[role]}</span><button type="button" id="refresh5">Atualizar ↻</button></div>
  <div class="launch5"><a href="${emp?"#buscar":"#pedidos"}">${glyph(emp?"Search":"Case")}${emp?"Contratar profissional":"Solicitações ("+pending.filter(r=>r.status==="SOLICITADO").length+")"}</a><a href="#agenda">${glyph("Calendar")}Agenda · ${agenda.length}</a></div>
  ${pending.length?'<a class="next5" href="#pedidos">'+pretty(pending[0].tipo)+' · '+pretty(pending[0].status)+'<br>'+dateLabel(pending[0].data)+' · '+esc(pending[0].hora||pending[0].turno)+' ›</a>':""}${body}</div>${more}
  ${pane("agenda","Agenda",list(agenda))}${pane("historico","Histórico",list(finished))}
@@ -484,7 +485,7 @@ export async function GET(req:Request){
  switch(url.pathname){
   case "/pwa":case "/pwa/":return Response.redirect(origin+start,307);
   case "/pwa/manifest.webmanifest":return send(JSON.stringify(manifest),"application/manifest+json");
-  case "/pwa/version.json":return send(JSON.stringify({version:"05"}),"application/json");
+  case "/pwa/version.json":return send(JSON.stringify({version:"05.1"}),"application/json");
   case "/pwa/sw.js":return send(worker,"application/javascript");
   case "/pwa/app.js":return send(client+flowJS,"application/javascript");
   case "/pwa/style.css":return send(css+flowCSS,"text/css");

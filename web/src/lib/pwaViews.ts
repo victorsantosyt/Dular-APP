@@ -21,10 +21,10 @@ const catalog:Record<string,string[][]>={
  MONTADOR:[["MONTADOR_MONTAGEM","Montagem"],["MONTADOR_REPAROS","Reparos"],["MONTADOR_ELETRICA","Elétrica"],["MONTADOR_HIDRAULICA","Hidráulica"],["MONTADOR_PINTURA","Pintura"],["MONTADOR_CARPINTARIA","Carpintaria"]],
  CUIDADORA:[["","Cuidadora"]],LAVADEIRA:[["","Lavadeira"]]
 };
-export function person(d:Person){
+export function person(d:Person,activeId?:string){
  const slots=(d.agenda||[]).filter(s=>s.ativo).map(s=>s.diaSemana+"-"+s.turno);
  const fees:Record<string,number>={DIARISTA:d.precoLeve||0,FAXINA_PESADA:d.precoPesada||d.precoLeve||0,FAXINA_COMPLETA:d.precoMedio||d.precoPesada||d.precoLeve||0,MONTADOR:Number(d.precoBase),BABA:Number(d.precoBabaHora)*100,COZINHEIRA:Number(d.precoCozinheiraBase)*100,CUIDADORA:Number(d.precoCuidadora??d.precoCuidadoraHora)*100,PASSADEIRA:Number(d.precoPassadeira)*100,LAVADEIRA:Number(d.precoLavadeira)*100};
- const offers=d.tags.filter(k=>Object.hasOwn(catalog,k)).flatMap(k=>catalog[k].map(([category,label])=>({key:k,tipo:k==="DIARISTA"?"FAXINA":k==="PASSADEIRA"?"PASSA_ROUPA":k,category,label,price:money(d.valorACombinar?0:fees[category]||fees[k])})));
+ const offers=d.tags.filter(k=>Object.hasOwn(catalog,k)).flatMap(k=>catalog[k].filter(([key])=>k!=="MONTADOR"||!d.especialidades?.length||d.especialidades.some(e=>e.toUpperCase()===key.slice(9))).map(([category,label])=>({key:k,tipo:k==="DIARISTA"?"FAXINA":k==="PASSADEIRA"?"PASSA_ROUPA":k,category,label,price:money(d.valorACombinar?0:fees[category]||fees[k])})));
  return `<div class="tile person" data-person="${safe(d.userId)}" data-areas="${safe(JSON.stringify(d.areas))}" data-slots="${safe(slots.join(","))}" data-offers="${safe(JSON.stringify(offers))}" data-city="${safe(d.cidade)}" data-uf="${safe(d.estado)}">
  <div class="avatar">${safe(d.user.nome.slice(0,2).toUpperCase())}</div><h2>${safe(d.user.nome)}</h2>✓ Perfil verificado · ★ ${d.score.toFixed(1)}
  <p>${safe(d.cidade)} ${safe(d.estado)} · ${d.totalServicos} serviços${d.anosExperiencia?" · "+d.anosExperiencia+" anos de experiência":""}</p>
@@ -32,7 +32,7 @@ export function person(d:Person){
  ${d.especialidades?.length?'<p>'+d.especialidades.map(tag).join(" · ")+'</p>':""}
  ${d.areas.length?'<p>Atendimento em '+safe(d.areas.join(", "))+'</p>':""}
  <p>${slots.length?slots.map(s=>days[+s[0]]+(s.endsWith("MANHA")?" manhã":" tarde")).join(" · "):"Horário sujeito a aceite"}</p>
- <button type="button" class="primary" data-hire>Contratar</button></div>`;
+ ${activeId?'<a class="primary follow6" href="#detalhe-'+safe(activeId)+'">Acompanhar</a>':'<button type="button" class="primary" data-hire>Contratar</button>'}</div>`;
 }
 export function booking(today:string,addresses:Address[]){
  const titles=["Escolha o serviço","Escolha a intensidade","Escolher data","Endereço do serviço","Observações","Confirmar solicitação"];

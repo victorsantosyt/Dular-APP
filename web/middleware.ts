@@ -42,6 +42,17 @@ function isMobileOAuthHandoff(req: NextRequest): boolean {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  // A sessão do PWA é validada no handler. Nenhuma rota do painel muda.
+  if (
+    (pathname === "/pwa" || pathname === "/pwa/inicio") &&
+    (req.method === "GET" || req.method === "HEAD") &&
+    process.env.VERCEL_ENV === "preview" &&
+    process.env.VERCEL_GIT_COMMIT_REF === "feat/google-play-backend-359" &&
+    req.headers.get("host") === "dular-git-feat-google-play-backend-359-victorsantosyts-projects.vercel.app"
+  ) {
+    return NextResponse.next();
+  }
+
   // Assets estáticos servidos direto de /public (ex.: /brand/dular-login.png
   // usado na própria tela de login do admin) — nunca gatear, senão a página
   // de login fica sem os próprios recursos.

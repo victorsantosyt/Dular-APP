@@ -530,7 +530,6 @@ async function dashboard(id:string,role:string){
  if(!emp)more+=pane("carteira","Carteira",'<div class="banner">Créditos disponíveis<strong>'+(wallet?.balance??0)+'</strong></div>'+jump("ganhos","Meus ganhos")+'<div class="tile"><strong>Meu plano</strong><p>'+(plan?pretty(plan.plan)+' · '+pretty(plan.status):"Sem assinatura registrada")+'</p>'+(plan?.expiresAt?'Vencimento · '+dateLabel(plan.expiresAt):'')+'</div><p>Compras e PIX desativados na homologação.</p>');
  more+=pane("termos","Termos de uso",legalTermos())+pane("privacidade","Privacidade",legalPrivacidade())+pane("relatado","Relato registrado",jump("pedidos","Ver serviços"));
  const location=emp?(me.empregadorPerfil?.cidadeAtual||me.empregadorPerfil?.cidade):mont?me.montadorPerfil?.cidade:me.diaristaProfile?.cidade;
- const hero=`<div class="who5"><span class="face">${initials(me.nome)}</span><div><strong>${esc(me.nome)}</strong><small>${labels[role]}</small>${location?'<small class="profileLocation">'+glyph("MapPin")+esc(location)+'</small>':""}</div></div>`;
  const addressRow=menu("enderecos","Home","Endereço",emp?"Gerencie seus endereços cadastrados":"Seu endereço residencial");
  const safety=menu("score","ShieldCheck","SafeScore","Reputação e acompanhamento de segurança")+menu("pedidos","Warning","Reportar incidente","Botão SOS");
  const support=menu("ajuda","Help","Suporte","Fale com o Dular")+menu("feedback","MessageCircle","Enviar feedback","O que você achou do app");
@@ -538,8 +537,9 @@ async function dashboard(id:string,role:string){
  const state=docs[0]?.decisao||docs[0]?.status||"";
  const verification=["APROVADO","VERIFICADO","APPROVED"].includes(state)?"Verificado":["PENDING","PENDENTE"].includes(state)?"Em análise":state?pretty(state):"Verificação necessária";
  const identity=menu("documentos","FileText","Documentos e verificação",verification);
+ const hero=`<div class="who5"><span class="face">${initials(me.nome)}</span><div><strong>${esc(me.nome)}</strong><small>${labels[role]}</small>${location?'<small class="profileLocation">'+glyph("MapPin")+esc(location)+'</small>':""}${emp?'<a class="profileVerification" href="#documentos">'+glyph("ShieldCheck")+esc(verification)+'</a>':""}</div></div>`;
  const statusPanel=section("Status do perfil",menu("documentos","ShieldCheck",emp?verification:verify,""));
- const profile=hero+(emp?statusPanel+
+ const profile=hero+(emp?
  section("Conta",menu("conta","User","Dados da conta","Nome completo e telefone")+identity+menu("nome","User","Nome e telefone","Edite suas informações pessoais")+addressRow)+
  section("Segurança",safety+support)+section("Privacidade",legal):
  (mont?"":statusPanel)+section("Dados profissionais",menu("conta","User","Nome, telefone e apresentação","")+

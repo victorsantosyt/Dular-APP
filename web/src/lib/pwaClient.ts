@@ -250,16 +250,17 @@ button,input,textarea,select{font-family:inherit}
 #dash.green{--a:#4FA38F;--b:#7DCBB5;--soft:#EAF7F3;--border:#CBE7DF;--bg:#FBFFFD;--accent:#24594E;--muted:#8EA09B}
 #dash.neutral{--a:#6B7280;--b:#9CA3AF;--soft:#F3F4F6;--border:#E3E6EB;--bg:#FBFBFC;--accent:#4B5563}
 body:has(#dash.pink){background:#FFFBFD}body:has(#dash.green){background:#FBFFFD}body:has(#dash.neutral){background:#FBFBFC}
-main:has(#dash){padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}
-#dash{padding-bottom:calc(90px + env(safe-area-inset-bottom));color:var(--ink)}
+main:has(#dash){padding-top:calc(8px + env(safe-area-inset-top));padding-inline:max(clamp(14px,5.8vw,24px),env(safe-area-inset-left)) max(clamp(14px,5.8vw,24px),env(safe-area-inset-right))}
+/* main already includes the bottom safe-area; reserve the dock only once. */
+#dash{padding-bottom:80px;color:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #dash:has(.dock[hidden]){padding-bottom:0}
 #dash h2{font-size:clamp(16px,calc(9px + 2.05vw),19px);font-weight:700;letter-spacing:-.25px}
-#dash .mainHead,#dash .topline{min-height:50px;margin:8px 0 22px;justify-content:center;position:relative;text-align:center}
+#dash .mainHead,#dash .topline{min-height:44px;margin:0 0 16px;justify-content:center;position:relative;text-align:center}
 #dash .topline{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px}
 #dash .topline a{height:42px;width:42px;background:white;border:1px solid var(--border);box-shadow:0 3px 12px #4825820c}
 #dash .mainHead h1,#dash .topline h2{font-size:clamp(22px,calc(13px + 3.1vw),28px);line-height:1.22;font-weight:700;letter-spacing:-.4px;color:var(--accent);text-align:center;margin:0}
 #dash .mainHead>div{width:100%;min-width:0}#dash .mainHead p,#dash .viewIntro,#dash [data-view=avisos]>p{font-size:14px;color:var(--sub);line-height:1.45;text-align:center;margin:6px 0 18px;font-weight:400}
-#dash .hello{margin:12px 0 28px;gap:12px;font-size:14px}
+#dash .hello{margin:6px 0 36px;gap:12px;font-size:14px}
 #dash .hello>div{min-width:0;flex:1}
 #dash .hello strong{font-size:18px;letter-spacing:-.25px;line-height:1.28}
 #dash[data-role=MONTADOR] .hello strong{font-size:22px}
@@ -332,10 +333,18 @@ main:has(#dash){padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(
 #dash [data-filter=state] button[data-value=CONCLUIDO]::before{background:#4fa38f}
 #dash [data-filter=state] button[data-value=CANCELADO]::before{background:#e54d64}
 #dash [data-filter=state] button[aria-pressed=true]::before{background:white}
-#dash .who5{background:linear-gradient(120deg,var(--a),var(--b));color:white;padding:20px 16px;min-height:114px;border:0}
+#dash .who5{background:linear-gradient(120deg,var(--a),var(--b));color:white;padding:18px 16px;min-height:132px;border:0}
+#dash .who5>div{min-width:0;flex:1}
 #dash .who5 strong{font-size:19px;color:white;overflow-wrap:anywhere}
-#dash .who5 small{color:white;font-weight:500}
+#dash .who5>div>small{color:white;font-weight:500;text-shadow:0 1px 2px #211d3580}
 #dash .who5 .face{border:3px solid white;width:68px;height:68px;background:var(--soft)}
+#dash .who5 a.profileVerification{display:inline-flex;align-items:center;gap:5px;margin:6px 0 0;padding:5px 9px;border:1px solid #ffffff88;border-radius:12px;background:#211d354d;color:white;font-size:12px;font-weight:650;min-height:30px;max-width:100%}
+#dash .profileVerification svg{width:14px;height:14px;flex:none}
+#dash [data-view=perfil] .sect{margin:18px 0 10px}
+#dash [data-view=perfil] .menuRow{min-height:66px;padding:10px 0}
+#dash [data-view=perfil] .menuRow>span{flex:1;min-width:0;color:var(--ink);font-size:14px}
+#dash [data-view=perfil] .menuRow>span>small{font-size:12px;color:var(--sub)}
+#dash [data-view=perfil] .menuRow>em{flex:none}
 #dash .profileLocation{display:flex!important;align-items:center;gap:4px}
 #dash .profileLocation svg{width:14px;height:14px}
 #dash .accountHead{display:grid;justify-items:center;gap:6px;margin:8px auto 20px}
@@ -378,12 +387,14 @@ main:has(#dash){padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(
 #dash .msgTabs button[aria-pressed=true]{background:var(--soft);color:var(--accent)}
 #dash .msgEmpty{border:1px solid #efecf6;border-radius:20px;background:var(--soft);padding:38px 14px}
 #dash .msgEmpty svg{padding:12px;background:white;border-radius:50%;width:68px;height:68px}
-#dash .dock{display:flex;align-items:flex-start;gap:2px;bottom:calc(8px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),446px);padding:7px 5px 9px;border-radius:25px;background:white;border:1px solid #eeeaf4;box-shadow:0 6px 22px #34246114}
-#dash .dock a{font-size:clamp(9px,2.7vw,11px);min-height:57px;justify-content:flex-start;gap:4px;color:var(--muted);line-height:1.25;overflow-wrap:normal}
+#dash .dock{display:flex;align-items:flex-start;bottom:calc(8px + env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));transform:none;width:auto;max-width:446px;margin:0 auto;padding:7px 5px 9px;border-radius:25px;background:white;border:1px solid #eeeaf4;box-shadow:0 6px 22px #34246114}
+/* The nested actions row must fill the dock, not shrink to its text. */
+#dash .dock>.actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;min-width:0;flex:1;gap:0;align-items:start}
+#dash .dock a{display:flex;flex-direction:column;align-items:center;width:100%;min-width:0;padding:0;font-size:clamp(9px,2.55vw,11px);min-height:57px;justify-content:flex-start;gap:4px;color:var(--muted);line-height:1.25;white-space:nowrap;overflow-wrap:normal}
 #dash .dock i{width:44px;height:36px;border-radius:14px}
 #dash .dock .current{color:var(--a);font-weight:700}
 #dash .dock .current i{background:var(--soft);color:var(--a)}
-#dash .dock a:nth-child(3){color:var(--a);font-size:10px}
+#dash .dock a:nth-child(3){color:var(--a)}
 #dash .dock a:nth-child(3) i{width:48px;height:48px;margin-top:0;background:linear-gradient(120deg,var(--a),var(--b));color:var(--a);border-radius:50%;position:relative;box-shadow:0 4px 10px #34246118}
 #dash .dock a:nth-child(3) i::before{content:"";position:absolute;inset:5px;border-radius:50%;background:white}
 #dash .dock a:nth-child(3) i svg{position:relative;width:24px;height:24px;stroke-width:2.4}
@@ -392,7 +403,7 @@ main:has(#dash){padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(
 #dash .operation input:not([type=checkbox]),#dash .operation select,#dash .operation textarea{font-size:16px;min-height:49px;border-radius:13px}
 #dash button:focus-visible,#dash a:focus-visible,#dash summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @supports (-webkit-touch-callout:none){#dash .dock{background:rgba(255,255,255,.91);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}}
-@media(max-width:360px){main:has(#dash){padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}#dash .categories a{padding:9px;gap:7px}#dash .categories i{width:38px;height:38px}#dash .pro{gap:8px;padding:12px 9px}#dash .providerInfo .face{width:42px;height:42px}#dash .proSide a{padding:8px}#dash .dock{width:calc(100% - 16px);padding:6px 2px 8px}#dash .dock a:nth-child(3){font-size:9px}#dash .heading a{font-size:12px}#dash .jobHead{gap:6px}#dash .jobFooter span{padding:8px}}
+@media(max-width:360px){main:has(#dash){padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}#dash .categories a{padding:9px;gap:7px}#dash .categories i{width:38px;height:38px}#dash .pro{gap:8px;padding:12px 9px}#dash .providerInfo .face{width:42px;height:42px}#dash .proSide a{padding:8px}#dash .dock{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));padding:6px 2px 8px}#dash .heading a{font-size:12px}#dash .jobHead{gap:6px}#dash .jobFooter span{padding:8px}}
 
 #dash .receiptTop{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:8px 0 13px}
 #dash .receiptTop small,#dash .receiptCard h3{text-transform:uppercase;font-weight:700;font-size:11px;color:var(--sub);letter-spacing:.2px}

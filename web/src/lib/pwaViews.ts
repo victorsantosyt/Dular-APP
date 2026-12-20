@@ -78,7 +78,7 @@ export function settings(addresses:Address[],me:{nome:string;genero:string|null;
  if(mode==="addresses")out="";
  if(mode==="addresses")for(const tipo of ["RESIDENCIAL","EMPRESARIAL"]){
  const a=addresses.find(x=>x.tipo===tipo);
- out+=fold("Endereço "+tipo.toLowerCase(),task("address","","Salvar endereço",'<input type=hidden name=tipo value="'+tipo+'">'+field("cep","CEP",a?.cep)+field("cidade","Cidade",a?.cidade)+field("uf","UF",a?.uf)+field("bairro","Bairro",a?.bairro)+field("rua","Rua",a?.rua)+field("numero","Número",a?.numero)+field("complemento","Complemento",a?.complemento,"")+field("pontoReferencia","Referência",a?.pontoReferencia,"")));
+ out+=fold("Endereço "+tipo.toLowerCase(),task("address","","Salvar endereço",'<input type=hidden name=tipo value="'+tipo+'">'+field("cep","CEP",a?.cep)+field("rua","Rua",a?.rua)+'<div class="addressPair">'+field("numero","Número",a?.numero)+field("complemento","Complemento",a?.complemento,"")+'</div>'+field("bairro","Bairro",a?.bairro)+'<div class="addressPair cityPair">'+field("cidade","Cidade",a?.cidade)+field("uf","UF",a?.uf)+'</div>'+field("pontoReferencia","Ponto de referência",a?.pontoReferencia,"")));
  }
  if(mode==="addresses")return out;
  const d=me.diaristaProfile,m=me.montadorPerfil;
@@ -258,3 +258,4 @@ const SECOES: { titulo: string; paragrafos: string[] }[] = [
 ];
 return '<p>Atualizado em '+safe(ATUALIZADO_EM)+'</p>'+SECOES.map(x=>'<div class="tile"><strong>'+safe(x.titulo)+'</strong>'+x.paragrafos.map(y=>'<p>'+safe(y)+'</p>').join("")+'</div>').join("");
 }
+

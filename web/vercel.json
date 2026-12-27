@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "bash -c 'set -o pipefail; root=$(git rev-parse --show-toplevel) || exit 1; fingerprint=$(git -C \"$root\" ls-tree -r HEAD -- web | grep -v \"[[:space:]]web/vercel.json$\" | sha256sum | cut -c1-64) || exit 1; test \"$fingerprint\" = \"1ec8d66d71b3ff20ed004ea9cc974382243add6caf70f4b475a6bf024749c734\"'",
-  "buildCommand": "bash -c 'set -o pipefail; root=$(git rev-parse --show-toplevel) || exit 1; fingerprint=$(git -C \"$root\" ls-tree -r HEAD -- web | grep -v \"[[:space:]]web/vercel.json$\" | sha256sum | cut -c1-64) || exit 1; if [ \"$fingerprint\" = \"1ec8d66d71b3ff20ed004ea9cc974382243add6caf70f4b475a6bf024749c734\" ]; then echo \"Backend ja restaurado; build bloqueado para preservar banco e pagamentos\"; exit 1; fi; bash scripts/vercel-build.sh'",
+  "ignoreCommand": "bash scripts/recovery-build-guard.sh ignore",
+  "buildCommand": "bash scripts/recovery-build-guard.sh build",
   "crons": [
     {
       "path": "/api/cron/reconciliar-stripe",

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dular-landing.vercel.app/sitemap.xml
+Sitemap: https://dularapp.vercel.app/sitemap.xml

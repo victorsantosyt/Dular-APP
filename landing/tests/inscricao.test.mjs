@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {validate} from '../lib/inscricao.mjs';
+const base={nome:'Teste Sintético Dular',email:'TESTE-DULAR@EXAMPLE.INVALID',cidade:'Água Boa',perfil:'diarista',modelo:'Samsung A32',versao:'14',whatsapp:'',adulto:true,android:true,disponibilidade:true,consentimento:true,website:''};
+test('normaliza e exclui dados não permitidos',()=>{const r=validate({...base,cpf:'não coletar',senha:'não coletar',pix:'não coletar'});assert.equal(r.email,'teste-dular@example.invalid');assert.equal(r.whatsapp,null);assert.equal('cpf' in r,false);assert.equal('senha' in r,false);assert.equal('pix' in r,false)});
+for(const field of ['adulto','android','disponibilidade','consentimento'])test('rejeita '+field,()=>{assert.equal(validate({...base,[field]:false}),null);assert.equal(validate({...base,[field]:'true'}),null)});
+for(const [field,value] of [['email','a'],['nome',''],['cidade',''],['modelo',''],['perfil','admin'],['versao','ios'],['website','spam'],['whatsapp','123']])test('rejeita '+field+' inválido',()=>assert.equal(validate({...base,[field]:value}),null));
+test('aceita e-mail não Gmail e WhatsApp opcional válido',()=>assert.ok(validate({...base,email:'pessoa@example.org',whatsapp:'+55 66 99999-1234'})));

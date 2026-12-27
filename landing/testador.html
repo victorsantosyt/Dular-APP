@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seja testador do Dular</title>
+  <meta name="description" content="Inscreva-se para participar do programa de teste fechado do Dular no Android, em Água Boa – MT.">
+  <meta name="theme-color" content="#1e1e21">
+  <meta property="og:title" content="Seja testador do Dular">
+  <meta property="og:description" content="Ajude a construir o Dular. Inscrições para o teste fechado Android em Água Boa – MT.">
+  <meta property="og:image" content="https://dularapp.vercel.app/og-dular.png">
+  <link rel="canonical" href="https://dularapp.vercel.app/testador.html">
+  <link rel="icon" href="dular-mark.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="testador.css">
+  <script src="testador.bundle.js" defer></script>
+</head>
+<body>
+<header><div class="nav"><a class="brand" href="/"><img src="dular-mark.webp" alt="" width="34" height="34"> Dular</a><a class="back" href="/">← Voltar ao site</a></div></header>
+<main class="layout">
+  <aside class="intro">
+    <div class="pill"><span></span> TESTE FECHADO · ANDROID</div>
+    <h1>Construa o <em>Dular</em> com a gente.</h1>
+    <p class="lead">Estamos convidando voluntários de Água Boa – MT para experimentar o aplicativo e ajudar a melhorar a experiência antes do lançamento.</p>
+    <div class="steps">
+      <div><b>01</b><section><h2>Inscreva-se</h2><p>Conte um pouco sobre você e seu aparelho.</p></section></div>
+      <div><b>02</b><section><h2>Aguarde a seleção</h2><p>A equipe vai analisar sua inscrição e enviar instruções aos selecionados.</p></section></div>
+      <div><b>03</b><section><h2>Teste e compartilhe</h2><p>Quando liberado, aceite o convite na Google Play e envie seu feedback.</p></section></div>
+    </div>
+    <div class="callout"><strong>Teste voluntário, sem custos.</strong><p>O download só será habilitado após a seleção e a liberação da versão de teste. Não faça pagamentos reais durante os testes.</p></div>
+  </aside>
+  <div class="card">
+    <div id="form-start">
+    <p class="eyebrow">PROGRAMA DE TESTADORES</p>
+    <h2 class="form-title">Sua inscrição</h2>
+    <p class="muted">Preencha os campos abaixo. Os campos com * são obrigatórios.</p>
+    <form id="form" action="/api/testadores" method="post" novalidate>
+      <fieldset><legend><span>1</span> Seus dados</legend>
+        <label for="nome">Nome completo *</label><input id="nome" name="nome" autocomplete="name" maxlength="100" required placeholder="Como podemos chamar você?">
+        <label for="email">E-mail da conta Google *</label><input type="email" id="email" name="email" autocomplete="email" maxlength="254" required placeholder="Seu e-mail na Play Store"><p class="hint">Use exatamente o e-mail conectado à Play Store no Android. Ele será usado para habilitar o teste.</p>
+        <label for="whatsapp">WhatsApp (opcional)</label><input id="whatsapp" name="whatsapp" type="tel" autocomplete="tel" maxlength="24" placeholder="(00) 00000-0000">
+        <label for="cidade">Cidade onde mora *</label><input id="cidade" name="cidade" autocomplete="address-level2" maxlength="80" required placeholder="Água Boa – MT">
+      </fieldset>
+      <fieldset><legend><span>2</span> Como você quer testar?</legend>
+        <div class="roles" role="group" aria-label="Perfil de teste">
+          <label class="role employer"><input type="radio" name="perfil" value="empregador" required><span class="role-content"><strong>Empregador</strong><small>Contratar serviços</small></span></label>
+          <label class="role worker"><input type="radio" name="perfil" value="diarista" required><span class="role-content"><strong>Profissional</strong><small>Diarista / serviços domésticos</small></span></label>
+          <label class="role assembler"><input type="radio" name="perfil" value="montador" required><span class="role-content"><strong>Montador</strong><small>Montagem de móveis</small></span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend><span>3</span> Seu Android</legend>
+        <label for="modelo">Marca e modelo do aparelho *</label><input id="modelo" name="modelo" maxlength="80" required placeholder="Ex.: Samsung Galaxy A32">
+        <label for="versao">Versão do Android *</label><select id="versao" name="versao" required><option value="">Selecione</option><option value="8-ou-anterior">Android 8 ou anterior</option><option value="9">Android 9</option><option value="10">Android 10</option><option value="11">Android 11</option><option value="12">Android 12</option><option value="13">Android 13</option><option value="14">Android 14</option><option value="15">Android 15</option><option value="16-ou-superior">Android 16 ou superior</option><option value="nao-sei">Não sei informar</option></select>
+        <p class="hint">Veja em Configurações → Sobre o telefone → Informações do software.</p>
+      </fieldset>
+      <fieldset><legend><span>4</span> Confirmação de participação</legend>
+        <label class="check"><input type="checkbox" name="adulto" required><span>Tenho 18 anos ou mais. *</span></label>
+        <label class="check"><input type="checkbox" name="android" required><span>Tenho acesso ao aparelho Android informado e à conta Google da Play Store. *</span></label>
+        <label class="check"><input type="checkbox" name="disponibilidade" required><span>Posso participar por pelo menos 14 dias, seguir as orientações e enviar feedback. *</span></label>
+        <label class="check"><input type="checkbox" name="consentimento" required><span>Li o <a href="privacidade.html" target="_blank" rel="noopener">aviso de privacidade</a> e autorizo o Dular a usar meus dados para seleção, contato e habilitação do teste, incluindo meu e-mail na lista de testadores da Google Play se eu for selecionado. *</span></label>
+      </fieldset>
+      <div class="trap" aria-hidden="true"><label>Deixe em branco<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <p class="privacy"><strong>Seus dados ficam privados.</strong> Serão usados exclusivamente para organizar este teste. As inscrições expiram automaticamente após 90 dias. Para corrigir informações ou desistir, fale com <a href="mailto:victordev.tec@gmail.com">victordev.tec@gmail.com</a>.</p>
+      <button type="submit" id="submit">Enviar inscrição <span aria-hidden="true">→</span></button>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+      <noscript>Ative o JavaScript para enviar sua inscrição.</noscript>
+    </form>
+    </div>
+    <div id="success" class="success" hidden tabindex="-1">
+      <div class="success-icon" aria-hidden="true">✓</div><p class="eyebrow">INSCRIÇÃO RECEBIDA</p><h2 class="form-title">Obrigado pelo interesse!</h2>
+      <p>A equipe do Dular analisará sua inscrição. Se você for selecionado, receberá as instruções de acesso no e-mail informado, quando a versão de teste estiver liberada.</p>
+      <p class="muted">Não é necessário baixar nenhum APK nem fazer pagamento agora.</p><a class="return" href="/">Voltar ao Dular</a>
+    </div>
+  </div>
+</main>
+<footer>© 2026 Dular · <a href="privacidade.html">Política de Privacidade</a></footer>
+</body></html>

@@ -19,7 +19,7 @@
 set -euo pipefail
 
 LANDING="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DOMINIO="${DULAR_LANDING_DOMINIO:-dular-landing.vercel.app}"
+DOMINIO="${DULAR_LANDING_DOMINIO:-dularapp.vercel.app}"
 VERCEL_VERSAO="${DULAR_VERCEL_VERSAO:-vercel@59.15.1}"
 # Pinado de propósito, mas com um piso: a API da Vercel recusa CLI velha
 # ("This endpoint requires version 47.2.2 or later"), e o erro que ela

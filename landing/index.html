@@ -4,21 +4,21 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Dular — diarista, babá, cuidadora e montador perto de você</title>
-  <meta name="description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados na sua região. Avaliações e pagamento por PIX. Baixe o app para Android." />
+  <meta name="description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados na sua região. Avaliações e pagamento por PIX. Versão em teste fechado para Android." />
   <meta property="og:title" content="Dular — profissionais de confiança para a sua casa" />
-  <meta property="og:description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados, perto de você. Já disponível para Android." />
+  <meta property="og:description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados, perto de você. Versão em teste fechado para Android." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://dular-landing.vercel.app/" />
-  <meta property="og:image" content="https://dular-landing.vercel.app/og-dular.png" />
+  <meta property="og:url" content="https://dularapp.vercel.app/" />
+  <meta property="og:image" content="https://dularapp.vercel.app/og-dular.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="pt_BR" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Dular — profissionais de confiança para a sua casa" />
-  <meta name="twitter:description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados, perto de você. Já disponível para Android." />
-  <meta name="twitter:image" content="https://dular-landing.vercel.app/og-dular.png" />
+  <meta name="twitter:description" content="Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador verificados, perto de você. Versão em teste fechado para Android." />
+  <meta name="twitter:image" content="https://dularapp.vercel.app/og-dular.png" />
   <meta name="theme-color" content="#1e1e21" />
-  <link rel="canonical" href="https://dular-landing.vercel.app/" />
+  <link rel="canonical" href="https://dularapp.vercel.app/" />
   <link rel="icon" href="dular-mark.png" type="image/png" />
   <link rel="apple-touch-icon" href="dular-mark.png" />
   <link rel="preload" as="image" href="img/app-perfil.webp?v=b02e1723"
@@ -29,410 +29,55 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
-    media="print"
-    onload="this.media='all'"
   />
-  <noscript>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  </noscript>
 
-  <style>
-    :root {
-      /* ---------------------------------------------------------------
-         TEMA ESCURO NEUTRO. O fundo #1E1E21 foi amostrado pixel a pixel
-         da pagina com o modo escuro do Opera por cima — e o tom que o
-         dono aprovou. Preto puro foi testado e ficou duro demais; o navy
-         do dark mode do app (#1A1035) lia como azul. Este cinza nao puxa
-         para nenhum lado, e a marca aparece so nos acentos.
-         Os acentos puros do app reprovam em contraste sobre este fundo;
-         cada um tem abaixo uma versao clara so para tinta.
-         --------------------------------------------------------------- */
-
-      /* Superficies */
-      --fundo: #1e1e21;                /* amostrado do print aprovado */
-      --cartao: #26262a;               /* um degrau acima do fundo */
-      --cartao-alt: #2e2e33;           /* superficie elevada */
-      --rodape: #171719;               /* um degrau abaixo do fundo */
-      --linha: #34343a;                /* fio neutro, sem tingir de roxo */
-
-      /* Tinta */
-      --ink: #ffffff;                  /* 16.6:1 no fundo */
-      --corpo: #b9b9c0;                /* corpo de texto — 8.5:1 */
-      --suave: #8f8f98;                /* 5.2:1 */
-
-      /* Acentos de FUNDO (botao): precisam de branco legivel por cima. */
-      --roxo: #7250f6;                 /* branco por cima = 5.0:1 */
-      --rosa: #f7658b;
-      --teal: #4fa38f;
-
-      /* Acentos de TINTA sobre o fundo escuro. Os tons puros do app
-         reprovam em AA aqui; estes sao os primaryLight equivalentes. */
-      --roxo-forte: #a080ff;           /* 6.0:1 no fundo */
-      --rosa-forte: #ff6b9a;           /* 6.7:1 — darkColors.pink */
-      --teal-forte: #7dcbb5;           /* 9.5:1 */
-
-      /* Tintas lavadas viram veus translucidos: no escuro, um tom chapado
-         cria uma mancha; a transparencia acompanha a superficie de baixo. */
-      --roxo-lavado: rgba(124, 92, 255, .16);
-      --rosa-lavado: rgba(255, 107, 154, .14);
-      --teal-lavado: rgba(79, 163, 143, .18);
-
-      --raio: 14px;
-      --raio-lg: 22px;
-      /* No escuro a sombra e preta de verdade: sombra colorida clareia. */
-      --sombra-sm: 0 1px 3px rgba(0, 0, 0, .30), 0 4px 16px rgba(0, 0, 0, .24);
-      --sombra-md: 0 2px 10px rgba(0, 0, 0, .30), 0 16px 40px rgba(0, 0, 0, .34);
-      --sombra-fone: 0 40px 90px rgba(0, 0, 0, .55), 0 12px 30px rgba(0, 0, 0, .40);
-
-      --fonte: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    /* A barra do topo é fixa: sem isto, pular para uma âncora esconde o
-       título dela atrás da barra. */
-    section[id], div[id] { scroll-margin-top: 82px; }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      * { animation: none !important; transition: none !important; }
-    }
-
-    body {
-      margin: 0; font-family: var(--fonte); color: var(--ink); background: var(--fundo);
-      line-height: 1.6; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
-    }
-    a { color: inherit; text-decoration: none; }
-    img { max-width: 100%; display: block; }
-    /* padding-inline, nunca o shorthand: o hero e <div class="wrap hero-grid">,
-       com as duas classes no mesmo elemento e a mesma especificidade. Como
-       .wrap do breakpoint de 560px vem depois no arquivo, o shorthand zerava
-       o padding vertical do hero e a pilula encostava na linha da barra. */
-    .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding-inline: 24px; }
-    :focus-visible { outline: 2px solid var(--roxo-forte); outline-offset: 3px; border-radius: 6px; }
-
-    /* ---------- NAV ---------- */
-    header.nav {
-      position: sticky; top: 0; z-index: 60;
-      background: rgba(30, 30, 33, .82);
-      backdrop-filter: saturate(150%) blur(14px);
-      -webkit-backdrop-filter: saturate(150%) blur(14px);
-      border-bottom: 1px solid var(--linha);
-    }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 66px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; letter-spacing: -.02em; }
-    .brand img { width: 32px; height: 32px; border-radius: 9px; }
-    .nav-cta {
-      display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 999px;
-      background: var(--roxo); color: #fff; font-weight: 700; font-size: 14px;
-      transition: background .18s ease, transform .18s ease;
-    }
-    .nav-cta:hover { background: var(--roxo-forte); transform: translateY(-1px); }
-
-    /* ---------- HERO ---------- */
-    .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--linha); }
-    /* Halos difusos nas duas cores da marca: dão profundidade sem gradiente chapado. */
-    .hero::before, .hero::after {
-      content: ""; position: absolute; border-radius: 50%; pointer-events: none;
-      filter: blur(110px); opacity: .22;
-    }
-    .hero::before { width: 540px; height: 540px; top: -190px; left: -150px; background: #7c5cff; }
-    .hero::after { width: 470px; height: 470px; bottom: -230px; right: -120px; background: #ff6b9a; }
-
-    .hero-grid {
-      /* z-index: o halo rosa e o ::after de .hero, ou seja, o ultimo filho.
-         Sem isto ele pinta por cima do conteudo e mancha o mockup. */
-      position: relative; z-index: 1; display: grid; grid-template-columns: 1.04fr .96fr;
-      gap: 64px; align-items: center; padding: 88px 0 96px;
-    }
-
-    .pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--cartao); border: 1px solid var(--linha); color: var(--roxo-forte);
-      font-weight: 600; font-size: 13px; padding: 7px 15px 7px 12px; border-radius: 999px;
-      margin-bottom: 22px; box-shadow: var(--sombra-sm);
-    }
-    .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--roxo-forte); box-shadow: 0 0 0 4px rgba(160, 128, 255, .22); }
-
-    /* O app titula as telas em duas linhas — tinta escura e depois a cor.
-       A página repete esse gesto em vez de inventar outro. */
-    h1.headline {
-      font-size: clamp(33px, 4.4vw, 48px); line-height: 1.14; letter-spacing: -.03em;
-      font-weight: 700; margin: 0 0 22px; text-wrap: balance; color: var(--ink);
-    }
-    h1.headline span { display: block; color: var(--rosa-forte); }
-    /* O piso do clamp e o que vale no celular (1.6vw de 430px da 6.9px).
-       15.5px era pequeno para corpo de texto em tela pequena. */
-    .lede { font-size: clamp(16.5px, 1.6vw, 17.5px); line-height: 1.7; color: var(--corpo); max-width: 29rem; margin: 0 0 36px; font-weight: 400; }
-
-    /* ---------- BOTÕES ---------- */
-    .acoes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 11px; height: 54px; padding: 0 22px;
-      border-radius: var(--raio); font-family: var(--fonte); font-weight: 700; font-size: 15px;
-      border: 1px solid transparent;
-      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
-    }
-    .btn svg { width: 21px; height: 21px; flex: none; }
-    .btn-sub { display: flex; flex-direction: column; line-height: 1.15; text-align: left; }
-    .btn-sub small { font-size: 11px; font-weight: 500; opacity: .85; }
-    .btn-sub strong { font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; }
-
-    .btn-primary { background: var(--roxo); color: #fff; box-shadow: 0 4px 14px rgba(114, 80, 246, .26); }
-    .btn-primary:hover { background: var(--roxo-forte); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(114, 80, 246, .30); }
-
-    /* Loja ainda não publicada: estado desabilitado explícito, não um botão falso. */
-    .btn-soon { background: var(--cartao); color: var(--suave); border-color: var(--linha); cursor: default; box-shadow: var(--sombra-sm); }
-    .btn-soon .tag {
-      margin-left: 4px; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
-      color: var(--roxo-forte); background: var(--roxo-lavado); padding: 3px 8px; border-radius: 999px;
-    }
-
-    .nota-acoes { font-size: 13.5px; color: var(--suave); margin: 16px 0 0; }
-    .nota-acoes a { color: var(--roxo-forte); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
-
-    /* ---------- MOCKUPS ---------- */
-    /* A moldura faz parte do PNG (iPhone real, tela recortada). O CSS só
-       posiciona e projeta a sombra — nada de telefone desenhado à mão. */
-    .fone-col { display: flex; justify-content: center; }
-    .fone-hero {
-      width: 300px; height: auto; max-width: 100%;
-      filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .85)) drop-shadow(0 0 30px rgba(124, 92, 255, .16));
-    }
-
-    /* ---------- SEÇÕES ---------- */
-    section { padding: 100px 0; }
-    .sec-head { text-align: center; max-width: 620px; margin: 0 auto 56px; }
-    .sec-tag { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--roxo-forte); margin-bottom: 14px; }
-    .sec-title { font-size: clamp(25px, 2.9vw, 34px); font-weight: 700; letter-spacing: -.025em; margin: 0 0 14px; line-height: 1.2; text-wrap: balance; }
-    .sec-title span { color: var(--rosa-forte); }
-    .sec-desc { font-size: 16px; color: var(--corpo); line-height: 1.7; margin: 0; }
-
-    /* ---------- ONBOARDING (as telas reais, na ordem) ---------- */
-    .onb { background: var(--cartao); border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
-    /* Rolagem lateral no celular: quem scrolla é a faixa, nunca o body. */
-    .onb-faixa {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px;
-      overflow-x: auto; scroll-snap-type: x mandatory;
-      padding-bottom: 6px; -webkit-overflow-scrolling: touch;
-    }
-    .passo { scroll-snap-align: center; min-width: 0; text-align: center; }
-    .passo img {
-      width: 100%; height: auto; margin: 0 auto 20px;
-      filter: drop-shadow(0 22px 38px rgba(0, 0, 0, .48));
-    }
-    .passo-num {
-      display: inline-flex; align-items: center; justify-content: center;
-      width: 26px; height: 26px; border-radius: 50%; margin-bottom: 10px;
-      background: var(--roxo-lavado); color: var(--roxo-forte);
-      font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums;
-    }
-    .passo h3 { font-size: 16px; font-weight: 700; letter-spacing: -.015em; margin: 0 0 7px; line-height: 1.3; }
-    .passo p { font-size: 14px; color: var(--corpo); line-height: 1.55; margin: 0; }
-
-    /* ---------- PERFIS ---------- */
-    .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .role {
-      background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio-lg);
-      padding: 30px 26px; box-shadow: var(--sombra-sm);
-      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-    }
-    .role:hover { transform: translateY(-3px); box-shadow: var(--sombra-md); }
-    .role .r-ico {
-      width: 50px; height: 50px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
-      margin-bottom: 18px;
-    }
-    /* Cada perfil carrega a sua própria cor — as mesmas do app. */
-    .role.empregador .r-ico { background: var(--roxo-lavado); color: var(--roxo-forte); }
-    .role.empregador:hover { border-color: rgba(160, 128, 255, .55); }
-    .role.profissional .r-ico { background: var(--rosa-lavado); color: var(--rosa-forte); }
-    .role.profissional:hover { border-color: rgba(255, 107, 154, .50); }
-    .role.montador   .r-ico { background: var(--teal-lavado); color: var(--teal-forte); }
-    .role.montador:hover { border-color: rgba(125, 203, 181, .50); }
-    .role .r-ico svg { width: 26px; height: 26px; }
-    .role h3 { font-size: 17.5px; font-weight: 700; margin: 0 0 9px; letter-spacing: -.018em; }
-    .role p { font-size: 15px; color: var(--corpo); line-height: 1.55; margin: 0; }
-
-    /* ---------- SEGURANÇA (tela de login + garantias) ---------- */
-    .seg-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: 64px; align-items: center; }
-    .seg-fone { display: flex; justify-content: center; }
-    .seg-fone img {
-      width: 264px; height: auto; max-width: 100%;
-      filter: drop-shadow(0 26px 50px rgba(0, 0, 0, .85)) drop-shadow(0 0 26px rgba(124, 92, 255, .14));
-    }
-    .seg-lista { display: flex; flex-direction: column; gap: 16px; margin: 26px 0 0; padding: 0; list-style: none; }
-    .seg-lista li { display: flex; gap: 15px; align-items: flex-start; }
-    .seg-lista .s-ico {
-      width: 40px; height: 40px; border-radius: 12px; flex: none;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--roxo-lavado); color: var(--roxo-forte);
-    }
-    .seg-lista li:nth-child(even) .s-ico { background: var(--rosa-lavado); color: var(--rosa-forte); }
-    .seg-lista .s-ico svg { width: 21px; height: 21px; }
-    .seg-lista h3 { font-size: 15.5px; font-weight: 700; margin: 2px 0 5px; letter-spacing: -.012em; }
-    .seg-lista p { font-size: 14.5px; color: var(--corpo); line-height: 1.55; margin: 0; }
-
-    /* ---------- CTA ---------- */
-    .cta-box {
-      position: relative; overflow: hidden;
-      background: linear-gradient(135deg, #2a2437 0%, #26262a 52%, #322430 100%);
-      border: 1px solid var(--linha);
-      border-radius: 26px; padding: 56px 40px; text-align: center; color: var(--ink);
-      box-shadow: var(--sombra-sm);
-    }
-    .cta-box::before {
-      content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%;
-      background: rgba(124, 92, 255, .22); filter: blur(80px); top: -190px; right: -110px; pointer-events: none;
-    }
-    .cta-box > * { position: relative; }
-    .cta-box h2 { font-size: clamp(25px, 2.9vw, 34px); font-weight: 700; margin: 0 0 13px; letter-spacing: -.025em; }
-    .cta-box p { font-size: 16px; color: var(--corpo); margin: 0 auto 30px; max-width: 34rem; line-height: 1.7; }
-    .cta-box .acoes { justify-content: center; }
-    .cta-box .btn-soon { background: rgba(255, 255, 255, .06); }
-
-    /* ---------- RODAPÉ ---------- */
-    footer { background: var(--rodape); color: var(--suave); padding: 40px 0; border-top: 1px solid var(--linha); }
-    .foot-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-    .foot-brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16.5px; color: #fff; }
-    .foot-brand img { width: 28px; height: 28px; border-radius: 8px; }
-    .foot-note { font-size: 13.5px; }
-    .foot-note a { color: #ddd6f2; text-decoration: underline; text-underline-offset: 2px; }
-
-    /* ---------- BANNER DE COOKIES ---------- */
-    .cookie-banner {
-      position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 100;
-      max-width: 540px; margin: 0 auto; background: var(--cartao-alt); color: var(--corpo);
-      border: 1px solid var(--linha);
-      border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, .55);
-      padding: 20px 22px; display: flex; flex-direction: column; gap: 14px;
-    }
-    /* O `display: flex` acima vence o display:none do atributo [hidden] (estilo
-       do próprio navegador), então setar banner.hidden não escondia nada — era
-       por isso que "Aceitar" parecia não funcionar. */
-    .cookie-banner[hidden] { display: none; }
-    .cookie-banner p { margin: 0; font-size: 13.5px; line-height: 1.5; }
-    .cookie-actions { display: flex; gap: 10px; }
-    .cookie-banner button {
-      flex: 1; height: 46px; border: none; border-radius: 10px;
-      font-family: var(--fonte); font-weight: 700; font-size: 13.5px; cursor: pointer;
-    }
-    .cookie-accept { background: var(--roxo); color: #fff; }
-    .cookie-decline { background: transparent; color: var(--corpo); border: 1px solid rgba(255, 255, 255, .22) !important; }
-
-    /* ---------- RESPONSIVO ---------- */
-    @media (max-width: 900px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 44px; padding: 54px 0 66px; text-align: center; }
-      .lede { margin-left: auto; margin-right: auto; }
-      .acoes { justify-content: center; }
-      .pill { margin-left: auto; margin-right: auto; }
-      .roles { grid-template-columns: 1fr; }
-      .seg-grid { grid-template-columns: 1fr; gap: 40px; text-align: center; }
-      /* Empilhado, o aparelho vinha antes de qualquer texto e empurrava a
-         seção inteira 530px para baixo. O texto explica primeiro. */
-      .seg-copy { order: -1; }
-      .seg-lista li { text-align: left; }
-      .sec-head { margin-bottom: 44px; }
-      section { padding: 68px 0; }
-      /* Mesmo motivo da .lede: em tela pequena o corpo precisa de um degrau
-         a mais para não cansar. A entrelinha sobe junto, senão o bloco fecha. */
-      .sec-desc { font-size: 16.5px; line-height: 1.72; }
-      .role p   { font-size: 15.5px; line-height: 1.62; }
-      .seg-lista p { font-size: 15px; line-height: 1.62; }
-      .passo p  { font-size: 14.5px; line-height: 1.6; }
-      /* Faixa vira carrossel: largura fixa por item em vez de 4 colunas espremidas. */
-      .onb-faixa { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 232px; gap: 20px; }
-    }
-    @media (max-width: 560px) {
-      .wrap { padding-inline: 18px; }
-      /* O botão sumia por completo abaixo de 560px. Ele encolhe, não some:
-         é o único atalho para o download enquanto a pessoa rola. */
-      .nav-cta { height: 36px; padding: 0 14px; font-size: 13px; }
-      .cta-box { padding: 42px 22px; border-radius: 22px; }
-      /* Dois cards na mesma linha, em vez de um empilhado sobre o outro.
-         Empilhados eles comiam 120px de altura logo na primeira dobra e
-         empurravam o aparelho para fora da tela. Lado a lado, o ícone sobe
-         para cima do rótulo — em ~190px de largura não cabe na horizontal. */
-      /* align-items: stretch anula o center da regra base — sem isto o card
-         do App Store fica 24px mais alto (por causa do selo) e os dois
-         desalinham no topo e na base. */
-      .acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: stretch; }
-      .btn {
-        width: auto; height: auto; min-height: 94px; padding: 15px 10px;
-        flex-direction: column; justify-content: center; gap: 8px;
-        text-align: center;
-      }
-      .btn svg { width: 23px; height: 23px; }
-      /* O bloco de texto do botão também centraliza, senão o rótulo de duas
-         linhas fica torto dentro do card. */
-      .btn-sub { align-items: center; text-align: center; }
-      .btn-sub small { font-size: 10.5px; }
-      .btn-sub strong { font-size: 14px; }
-      /* O selo vira a terceira linha do card; o grid iguala as alturas. */
-      .btn-soon .tag { margin-left: 0; font-size: 9.5px; padding: 2px 7px; }
-      .nota-acoes { margin-top: 14px; }
-      .cookie-banner { left: 12px; right: 12px; bottom: 12px; padding: 17px 18px; }
-      .fone-hero { width: 258px; }
-      .onb-faixa { grid-auto-columns: 208px; }
-    }
-  </style>
+  <link rel="stylesheet" href="landing-premium.css" />
 </head>
 <body>
 
   <header class="nav">
     <div class="wrap nav-inner">
-      <div class="brand"><picture><source srcset="dular-mark.webp" type="image/webp" /><img src="dular-mark.png" alt="Dular" width="32" height="32" /></picture> Dular</div>
-      <a class="nav-cta" href="#baixar">Baixar o app</a>
+      <a href="/" class="brand" aria-label="Dular início"><picture><source srcset="dular-mark.webp" type="image/webp" /><img src="dular-mark.png" alt="" width="34" height="34" /></picture><span>Dular<span class="brand-period">.</span></span></a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#app">Conheça o app</a><a href="#perfis">Para quem é</a><a href="#seguranca">Segurança</a>
+      </nav>
+      <a class="nav-cta" href="testador.html">Testador <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
     </div>
   </header>
 
+  <main>
   <div class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="pill"><span class="dot"></span> Começando por Água Boa · MT</span>
-        <h1 class="headline">Profissionais de confiança <span>para a sua casa.</span></h1>
-        <p class="lede">
-          Diarista, babá, cuidadora, cozinheira, passadeira, lavadeira e montador —
-          verificados, perto de você, com avaliações e pagamento por PIX.
-        </p>
-
+        <span class="pill"><span class="dot"></span> Teste fechado · Água Boa, MT</span>
+        <h1 class="headline">Cuidar da casa<br class="desktop-break"> ficou <span>mais simples.</span></h1>
+        <p class="lede">Encontre quem pode ajudar na sua rotina. Da limpeza à montagem de móveis, tudo em um app feito para aproximar pessoas.</p>
         <div class="acoes">
-          <a class="btn btn-primary" href="https://github.com/victorsantosyt/Dular-APP/releases/latest/download/dular-android.apk">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
-            <span class="btn-sub"><small>Baixar agora</small><strong>Android (APK)</strong></span>
-          </a>
-
-          <span class="btn btn-soon" aria-disabled="true">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-            <span class="btn-sub"><small>iPhone</small><strong>App Store</strong></span>
-            <span class="tag">Em breve</span>
-          </span>
+          <a class="btn btn-primary" href="testador.html">Testador <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <a class="quiet-link" href="#app">Conheça o app <span aria-hidden="true">↓</span></a>
         </div>
-
-        <p class="nota-acoes">
-          A versão para iPhone chega com a publicação nas lojas. Veja a
-          <a href="privacidade.html">política de privacidade</a>.
-        </p>
+        <div class="platforms"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 7-14 7V5z"/></svg> Android · teste fechado</span><span class="divider" aria-hidden="true"></span><span>iPhone em breve</span></div>
       </div>
-
-      <div class="fone-col">
+      <div class="hero-visual">
+        <div class="scene"><img class="scene-image" src="img/hero-dular.webp" alt="" width="1440" height="810" fetchpriority="high" decoding="async" /><div class="scene-shade"></div></div>
+        <div class="visual-caption"><span class="soft-dot"></span><div><strong>Com a sua rotina em mente.</strong><small>O Dular está chegando.</small></div></div>
         <img
-          class="fone-hero"
+          class="hero-phone"
           src="img/app-perfil.webp?v=b02e1723"
           srcset="img/app-perfil-sm.webp?v=b02e1723 380w, img/app-perfil-md.webp?v=b02e1723 480w, img/app-perfil.webp?v=b02e1723 620w, img/app-perfil-xl.webp?v=b02e1723 900w"
-          sizes="(max-width: 560px) 258px, 300px"
-          width="620" height="1251"
-          fetchpriority="high" decoding="async"
-          alt="Tela do app Dular pedindo para escolher entre o perfil de Empregador ou de profissional"
-        />
+          sizes="(max-width: 600px) 134px, (max-width: 900px) 180px, 218px"
+          width="620" height="1251" decoding="async" alt="Tela real do app Dular para escolher perfil" />
       </div>
     </div>
+    <div class="wrap hero-bottom"><span>Serviços domésticos</span><span>Montagem de móveis</span><span>Feito para a nossa cidade</span></div>
   </div>
 
   <section class="onb" id="app">
     <div class="wrap">
       <div class="sec-head">
         <div class="sec-tag">Por dentro do app</div>
-        <h2 class="sec-title">Quatro telas até <span>você começar</span></h2>
-        <p class="sec-desc">O primeiro acesso explica o essencial e já leva você ao seu perfil. Sem cadastro longo, sem formulário interminável.</p>
+        <h2 class="sec-title">Conheça o Dular <span>por dentro.</span></h2>
+        <p class="sec-desc">Uma experiência simples, acolhedora e pensada para a rotina de verdade.</p>
       </div>
 
       <div class="onb-faixa">
@@ -480,7 +125,7 @@
     <div class="wrap">
       <div class="sec-head">
         <div class="sec-tag">Para todos os lados</div>
-        <h2 class="sec-title">Um app, <span>três formas de usar</span></h2>
+        <h2 class="sec-title">Um app. <span>Três formas de usar.</span></h2>
         <p class="sec-desc">Seja para contratar ou para trabalhar, o Dular foi feito para autônomos e para quem precisa deles.</p>
       </div>
       <div class="roles">
@@ -503,7 +148,7 @@
     </div>
   </section>
 
-  <section class="seguranca">
+  <section class="seguranca" id="seguranca">
     <div class="wrap">
       <div class="seg-grid">
         <div class="seg-fone">
@@ -514,7 +159,7 @@
         </div>
         <div class="seg-copy">
           <div class="sec-tag">Confiança</div>
-          <h2 class="sec-title" style="text-wrap: balance;">Protegido desde <span>a primeira tela</span></h2>
+          <h2 class="sec-title">Confiança desde <span>a primeira tela.</span></h2>
           <p class="sec-desc">Você entra com a conta que já usa, e as duas pontas do serviço passam pela mesma verificação.</p>
 
           <ul class="seg-lista">
@@ -540,28 +185,21 @@
     </div>
   </section>
 
-  <section class="cta" id="baixar">
+  <section class="cta" id="status-app">
     <div class="wrap">
       <div class="cta-box">
-        <h2>Baixe o Dular</h2>
-        <p>Já disponível para Android. A versão para iPhone chega junto com a publicação nas lojas.</p>
-        <div class="acoes">
-          <a class="btn btn-primary" href="https://github.com/victorsantosyt/Dular-APP/releases/latest/download/dular-android.apk">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
-            <span class="btn-sub"><small>Baixar agora</small><strong>Android (APK)</strong></span>
-          </a>
-          <span class="btn btn-soon" aria-disabled="true">
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
-            <span class="btn-sub"><small>iPhone</small><strong>App Store</strong></span>
-            <span class="tag">Em breve</span>
-          </span>
+        <div class="cta-copy"><div class="sec-tag">SEJA PARTE DO COMEÇO</div>
+          <h2>O Dular está <span>chegando.</span></h2>
+          <p>Ajude a construir uma experiência melhor para Água Boa. Inscreva-se no teste fechado do Android; o acesso será liberado após a seleção.</p>
         </div>
-        <p class="nota-acoes">
-          No Android o sistema pede permissão para instalar fora da Play Store — é o comportamento normal nesse caso.
-        </p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="testador.html">Testador <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+          <span>Android · iPhone em breve</span>
+        </div>
       </div>
     </div>
   </section>
+  </main>
 
   <footer>
     <div class="wrap foot-inner">
@@ -581,55 +219,6 @@
     </div>
   </div>
 
-  <script>
-    // GA: colar o measurement ID (formato G-XXXXXXXXXX) aqui quando a
-    // propriedade GA4 for criada. Enquanto for o placeholder, o script do
-    // GA nunca carrega — mesmo que o visitante aceite os cookies.
-    var GA_MEASUREMENT_ID = "SUBSTITUIR_QUANDO_TIVER_GA4";
-
-    function loadGoogleAnalytics() {
-      if (!GA_MEASUREMENT_ID || GA_MEASUREMENT_ID === "SUBSTITUIR_QUANDO_TIVER_GA4") return;
-      var s = document.createElement("script");
-      s.async = true;
-      s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_MEASUREMENT_ID;
-      document.head.appendChild(s);
-      window.dataLayer = window.dataLayer || [];
-      function gtag() { window.dataLayer.push(arguments); }
-      window.gtag = gtag;
-      gtag("js", new Date());
-      gtag("config", GA_MEASUREMENT_ID, { anonymize_ip: true });
-    }
-
-    (function () {
-      var STORAGE_KEY = "dular_cookie_consent";
-      var banner = document.getElementById("cookie-banner");
-      var acceptBtn = document.getElementById("cookie-accept");
-      var declineBtn = document.getElementById("cookie-decline");
-
-      var consent = null;
-      try {
-        consent = localStorage.getItem(STORAGE_KEY);
-      } catch (e) {
-        /* localStorage indisponível (modo privado etc.) — não bloqueia o site */
-      }
-
-      if (consent === "accepted") {
-        loadGoogleAnalytics();
-      } else if (consent !== "declined") {
-        banner.hidden = false;
-      }
-
-      acceptBtn.addEventListener("click", function () {
-        try { localStorage.setItem(STORAGE_KEY, "accepted"); } catch (e) {}
-        banner.hidden = true;
-        loadGoogleAnalytics();
-      });
-
-      declineBtn.addEventListener("click", function () {
-        try { localStorage.setItem(STORAGE_KEY, "declined"); } catch (e) {}
-        banner.hidden = true;
-      });
-    })();
-  </script>
+  <script src="landing.js" defer></script>
 </body>
 </html>

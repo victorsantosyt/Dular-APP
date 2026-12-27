@@ -21,9 +21,10 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1149.0",
     "@aws-sdk/s3-request-presigner": "^3.1144.0",
-    "@prisma/adapter-pg": "^7.10.0",
-    "@prisma/client": "^7.10.0",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@stripe/stripe-js": "^9.9.0",
+    "@vercel/blob": "3.0.1",
     "ably": "^2.29.0",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
@@ -31,10 +32,10 @@
     "jose": "^6.2.12",
     "jsonwebtoken": "^9.0.3",
     "lucide-react": "^1.41.0",
-    "next": "^16.4.1",
-    "next-auth": "^5.0.0-beta.31",
+    "next": "16.5.3",
+    "next-auth": "5.0.0-beta.32",
     "pg": "^8.23.1",
-    "prisma": "^7.10.0",
+    "prisma": "7.10.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-easy-crop": "^6.0.2",
@@ -52,9 +53,9 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.6.1",
-    "eslint": "^10.11.0",
-    "eslint-config-next": "16.3.4",
-    "postcss": "^8.5.6",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "postcss": "8.5.35",
     "tailwindcss": "^4.1.18",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
@@ -63,7 +64,16 @@
   "overrides": {
     "@hono/node-server": "1.19.13",
     "next": {
-      "postcss": "8.5.16"
+      "postcss": "8.5.35"
+    },
+    "@vercel/blob": {
+      "cross-spawn": "7.1.2"
+    },
+    "@prisma/config": {
+      "effect": "3.22.6"
+    },
+    "prisma": {
+      "mysql2": "3.27.0"
     }
   }
 }

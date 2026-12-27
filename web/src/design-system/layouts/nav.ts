@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard,
   Users,
+  UserCheck,
   ClipboardList,
   Wallet,
   Gauge,
@@ -49,6 +50,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: "Operações",
     items: [
+      { href: "/admin/testadores", label: "Testadores", icon: UserCheck, iconColor: "text-info" },
       { href: "/admin/operacoes/usuarios", label: "Usuários", icon: Users, iconColor: "text-info" },
       { href: "/admin/operacoes/servicos", label: "Serviços", icon: ClipboardList, iconColor: "text-violet" },
       { href: "/admin/planos", label: "Planos e limites", icon: Gauge, iconColor: "text-warning" },
@@ -90,6 +92,7 @@ export const NAV_SETTINGS: NavItem = {
 export const ROUTE_TITLES: Record<string, string> = {
   "/admin": "Dashboard",
   "/admin/operacoes": "Operações",
+  "/admin/testadores": "Testadores",
   "/admin/operacoes/usuarios": "Usuários",
   "/admin/operacoes/usuarios/profissionais": "Profissionais por nicho",
   "/admin/operacoes/servicos": "Serviços",

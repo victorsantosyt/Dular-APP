@@ -55,6 +55,16 @@ describe("middleware — /admin exige papel ADMIN", () => {
     middleware = await getMiddleware();
   });
 
+  for (const path of ["/app", "/app/", "/app?platform=mobile"]) {
+    it(`${path} é pública e não altera a sessão do painel`, async () => {
+      for (const cookie of [undefined, await token("ADMIN", SEGREDO)]) {
+        const res = await middleware(req(path, cookie));
+        assert.equal(res.headers.get("x-middleware-next"), "1");
+        assert.equal(res.headers.get("set-cookie"), null);
+      }
+    });
+  }
+
   it("ADMIN passa", async () => {
     const res = await middleware(req("/admin", await token("ADMIN", SEGREDO)));
     assert.equal(res.status, 200, "esperava seguir adiante (NextResponse.next)");
@@ -123,6 +133,12 @@ describe("middleware — /admin exige papel ADMIN", () => {
   }
 
   for (const path of [
+    "/app/perfil",
+    "/app/admin?platform=mobile",
+    "/application",
+    "/cliente",
+    "/diarista",
+    "/montador",
     "/login/cliente",
     "/login/empregador",
     "/auth/callback/empregador",

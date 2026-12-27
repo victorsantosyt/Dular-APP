@@ -35,12 +35,13 @@ function isMobileOAuthHandoff(req: NextRequest): boolean {
   );
 }
 
-// V1 sai só por mobile (TestFlight) + admin web. O app web consumidor
-// (raiz, /login/[role], /cliente, /diarista, /montador, /billing, /servicos,
-// /onboarding, /escolher-perfil, /auth) continua no repo, só não fica
-// público agora — qualquer rota fora de /admin e /api cai no login do painel.
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  // Só a entrada informativa é pública. Rotas futuras exigem decisão explícita.
+  if (pathname === "/app" || pathname === "/app/") {
+    return NextResponse.next();
+  }
 
   // Assets estáticos servidos direto de /public (ex.: /brand/dular-login.png
   // usado na própria tela de login do admin) — nunca gatear, senão a página
@@ -95,7 +96,7 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Fora de /admin e /api: app web consumidor, desativado pro launch v1.
+  // Mantém as demais páginas do consumidor desativadas.
   return NextResponse.redirect(new URL("/admin/login", req.url));
 }
 
